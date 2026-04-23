@@ -1,8 +1,10 @@
+from datetime import datetime
 from pydantic import BaseModel, ConfigDict
 
+from app.backend.schemes.person import PersonBase
 
-class TeacherBase(BaseModel):
-    person_id: int
+
+class TeacherBase(PersonBase):
     departament_id: int
 
 
@@ -11,10 +13,15 @@ class TeacherCreate(TeacherBase):
 
 
 class TeacherUpdate(BaseModel):
-    person_id: int | None = None
+    last_name: str | None = None
+    first_name: str | None = None
+    middle_name: str | None = None
+    university_id: int | None = None
     departament_id: int | None = None
 
 
 class TeacherRead(TeacherBase):
-    # person_id is the PK here
+    id: int
+    added_at: datetime
+
     model_config = ConfigDict(from_attributes=True)
