@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- Боковая панель -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h2>Меню</h2>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="#" class="nav-item active" data-entity="universities">Университеты</a>
+                <a href="#" class="nav-item" data-entity="departments">Кафедры</a>
+                <a href="#" class="nav-item" data-entity="groups">Группы</a>
+                <a href="#" class="nav-item" data-entity="students">Студенты</a>
+                <a href="#" class="nav-item" data-entity="teachers">Преподаватели</a>
+                <a href="#" class="nav-item" data-entity="projects">Проекты</a>
+                <a href="#" class="nav-item" data-entity="subjects">Предметы</a>
+            </nav>
+        </aside>
+
+        <!-- Основной контент -->
+        <main class="main-content">
+            <header class="top-bar">
+                <div class="actions">
+                    <button id="refresh-btn" class="btn">Обновить</button>
+                    <button id="add-btn" class="btn btn-primary">Добавить</button>
+                </div>
+            </header>
+
+            <div class="content-body">
+                <div class="view-header">
+                    <h1 id="current-entity-title">Университеты</h1>
+                </div>
+
+                <div class="table-container">
+                    <table id="data-table">
+                        <thead>
+                            <tr id="table-head"></tr>
+                        </thead>
+                        <tbody id="table-body"></tbody>
+                    </table>
+                    <div id="no-data" class="hidden">
+                        <p>Нет доступных данных</p>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Модальное окно редактирования/добавления -->
+    <div id="modal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modal-title">Добавить запись</h3>
+            </div>
+            <form id="entity-form">
+                <div id="form-fields" class="form-fields"></div>
+                <div class="form-actions">
+                    <button type="submit" id="save-btn" class="btn btn-primary">Сохранить</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Модальное окно просмотра деталей -->
+    <div id="details-modal" class="modal hidden">
+        <div class="modal-content large">
+            <div class="modal-header">
+                <h3 id="details-title">Детальная информация</h3>
+            </div>
+            <div id="details-content" class="details-view">
+                <!-- Сюда подставляются свойства объекта -->
+            </div>
+
+            <!-- Редактор участников (виден только для проектов) -->
+            <div id="project-participants-section" class="hidden">
+                <hr>
+                <h4>Участники проекта</h4>
+                <div class="participant-add">
+                    <input type="number" id="new-participant-id" placeholder="ID студента">
+                    <button id="add-participant-btn" class="btn btn-primary">Добавить</button>
+                </div>
+                <table class="participants-table">
+                    <thead>
+                        <tr>
+                            <th>ФИО</th>
+                            <th>Группа</th>
+                            <th>Оценка</th>
+                            <th>Действие</th>
+                        </tr>
+                    </thead>
+                    <tbody id="participants-body">
+                        <!-- Список участников -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+
+</html>
