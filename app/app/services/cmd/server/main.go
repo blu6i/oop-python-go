@@ -22,8 +22,11 @@ func main() {
 	// 4. Поднимаем роутинг
 	mux := handler.SetupRoutes()
 
+	// 5. Оборачиваем роутер в CORS middleware
+	corsMux := api.CORSMiddleware(mux)
+
 	log.Println("Starting Go service on :8080...")
-	if err := http.ListenAndServe(":8080", mux); err != nil {
+	if err := http.ListenAndServe(":8080", corsMux); err != nil {
 		log.Fatalf("Server stopped: %v", err)
 	}
 }
