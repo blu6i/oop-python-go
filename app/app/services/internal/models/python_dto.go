@@ -1,0 +1,86 @@
+package models
+
+import "time"
+
+// --- Базовые сырые Pydantic DTO (То, что мы получаем от Python слоя) ---
+
+type PythonUniversity struct {
+	ID   int    `json:"id"`
+	Name string `json:"name"`
+}
+
+type PythonDepartament struct {
+	ID           int    `json:"id"`
+	Name         string `json:"name"`
+	UniversityID int    `json:"university_id"`
+}
+
+type PythonStudyGroup struct {
+	ID           int    `json:"id"`
+	Name         string `json:"name"`
+	UniversityID int    `json:"university_id"`
+}
+
+type PythonSubject struct {
+	ID   int    `json:"id"`
+	Name string `json:"name"`
+}
+
+type PythonPerson struct {
+	ID           int       `json:"id"`
+	AddedAt      time.Time `json:"added_at"`
+	LastName     string    `json:"last_name"`
+	FirstName    string    `json:"first_name"`
+	MiddleName   *string   `json:"middle_name"`
+	UniversityID int       `json:"university_id"`
+}
+
+type PythonStudent struct {
+	PersonID     int `json:"id"` // Мы используем id как person_id т.к наследование в Pydantic
+	StudyGroupID int `json:"study_group_id"`
+}
+
+type PythonTeacher struct {
+	PersonID      int `json:"id"`
+	DepartamentID int `json:"departament_id"`
+}
+
+type PythonProject struct {
+	ID          int       `json:"id"`
+	CreatedAt   time.Time `json:"created_at"`
+	Title       string    `json:"title"`
+	Description *string   `json:"description"`
+	OwnerID     int       `json:"owner_id"`
+	Status      string    `json:"status"`
+	Deadline    *string   `json:"deadline"` // Или time.Time, если API отдает строку с датой
+}
+
+type PythonProjectStudent struct {
+	ProjectID int     `json:"project_id"`
+	StudentID int     `json:"student_id"`
+	Grade     *string `json:"grade"`
+}
+
+// Данные для вставки в Python БД
+type PythonProjectStudentInput struct {
+	ProjectID int     `json:"project_id"`
+	StudentID int     `json:"student_id"`
+	Grade     *string `json:"grade"`
+}
+
+type PythonPersonInput struct {
+	LastName     string  `json:"last_name"`
+	FirstName    string  `json:"first_name"`
+	MiddleName   *string `json:"middle_name"`
+	UniversityID int     `json:"university_id"`
+}
+
+type PythonStudentInput struct {
+	PersonID     int `json:"person_id"`
+	StudyGroupID int `json:"study_group_id"`
+}
+
+type PythonTeacherInput struct {
+	PersonID      int `json:"person_id"`
+	DepartamentID int `json:"departament_id"`
+}
