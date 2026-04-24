@@ -28,9 +28,23 @@ func (h *Handler) SetupRoutes() *http.ServeMux {
 	// Subjects
 	mux.HandleFunc("GET /subjects", h.GetSubjects)
 
-	// Заготовка под остальные
-	// mux.HandleFunc("GET /universities", h.GetUniversities)
-	// mux.HandleFunc("GET /universities/{id}", h.GetUniversityByID)
+	// Universities
+	mux.HandleFunc("GET /universities", h.GetUniversities)
+	mux.HandleFunc("GET /universities/{id}", h.GetUniversityByID)
+
+	// Groups
+	mux.HandleFunc("GET /groups", h.GetGroups)
+	mux.HandleFunc("GET /groups/{id}", h.GetGroupByID)
+
+	// Students
+	mux.HandleFunc("GET /students/{id}", h.GetStudentDetails)
+	mux.HandleFunc("GET /students/{id}/gpa", h.GetStudentGPA)
+
+	// Teachers
+	mux.HandleFunc("GET /teachers", h.GetTeachers)
+
+	// Projects
+	mux.HandleFunc("GET /projects", h.GetProjects)
 
 	return mux
 }
