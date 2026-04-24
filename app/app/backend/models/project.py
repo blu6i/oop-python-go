@@ -15,12 +15,7 @@ if TYPE_CHECKING:
     from .associations import ProjectStudent
 
 
-class ProjectStatus(enum.Enum):
-    PLANNING = "planning"
-    IN_PROGRESS = "in_progress"
-    COMPLETED = "completed"
-    CANCELLED = "cancelled"
-
+from app.backend.enums import ProjectStatus
 
 class Project(PkMixin, Base):
     __tablename__ = "project"
@@ -29,7 +24,12 @@ class Project(PkMixin, Base):
     description: Mapped[str | None] = mapped_column(String(256), nullable=True)
     owner_id: Mapped[int] = mapped_column(ForeignKey("teacher.person_id"), nullable=False)
     status: Mapped[ProjectStatus] = mapped_column(
-        Enum(ProjectStatus), nullable=False, default=ProjectStatus.PLANNING
+        Enum(
+            ProjectStatus,
+            values_callable=lambda enum: [e.value for e in enum]
+        ),
+        nullable=False,
+        default=ProjectStatus.PLANNING
     )
 
     owner: Mapped["Teacher"] = relationship(back_populates="projects")

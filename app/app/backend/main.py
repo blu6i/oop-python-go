@@ -15,7 +15,7 @@ from contextlib import asynccontextmanager
 from app.backend.core.settings import settings
 from app.backend.core.logger import logger
 from app.backend.core.database import async_db
-from app.backend import api
+from app.backend.api import api_router
 
 
 # Инициализация БД при запуске приложения
@@ -59,8 +59,8 @@ app.add_middleware(
 
 
 # Подключение маршрутов
-app.include_router(auth.router, prefix="/api/v1")
-app.include_router(users.router, prefix="/api/v1")
+app.include_router(api_router)
+# app.include_router(users.router, prefix="/api/v1")
 
 
 # Хелс-чек
@@ -102,7 +102,7 @@ if __name__ == "__main__":
     import uvicorn
     
     uvicorn.run(
-        "app.backend.apps:app",
+        "app.backend.main:app",
         host="0.0.0.0",
         port=8000,
         reload=True,

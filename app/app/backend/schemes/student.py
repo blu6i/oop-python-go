@@ -5,7 +5,7 @@ from app.backend.schemes.person import PersonBase
 
 
 class StudentBase(PersonBase):
-    study_group_id: int
+    group_id: int
 
 
 class StudentCreate(StudentBase):
@@ -17,7 +17,7 @@ class StudentUpdate(BaseModel):
     first_name: str | None = None
     middle_name: str | None = None
     university_id: int | None = None
-    study_group_id: int | None = None
+    group_id: int | None = None
 
 
 class StudentRead(StudentBase):

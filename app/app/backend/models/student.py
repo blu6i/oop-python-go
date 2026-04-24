@@ -19,7 +19,7 @@ class Student(Person):
     person_id: Mapped[int] = mapped_column(
         ForeignKey("person.id"), primary_key=True, nullable=False
     )
-    study_group_id: Mapped[int] = mapped_column(
+    group_id: Mapped[int] = mapped_column(
         ForeignKey("study_group.id"), nullable=False
     )
 
