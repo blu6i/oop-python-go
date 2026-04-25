@@ -2,6 +2,7 @@ from datetime import datetime
 from pydantic import BaseModel, ConfigDict
 
 from app.backend.schemes.person import PersonBase
+from app.backend.schemes.subject import SubjectRead
 
 
 class TeacherBase(PersonBase):
@@ -23,5 +24,6 @@ class TeacherUpdate(BaseModel):
 class TeacherRead(TeacherBase):
     id: int
     added_at: datetime
+    subjects: list[SubjectRead] = []
 
     model_config = ConfigDict(from_attributes=True)
