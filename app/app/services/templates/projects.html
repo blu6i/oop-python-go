@@ -1,0 +1,34 @@
+{{define "content"}}
+<table id="data-table">
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Название</th>
+            <th>Руководитель</th>
+            <th>Статус</th>
+            <th>Дедлайн</th>
+            <th>Действия</th>
+        </tr>
+    </thead>
+    <tbody>
+        {{range .Data}}
+        <tr onclick="viewDetails('projects', '{{.ID}}')">
+            <td>{{.ID}}</td>
+            <td>{{.Title}}</td>
+            <td>{{.OwnerName}}</td>
+            <td><span class="status-tag {{.Status}}">{{.Status}}</span></td>
+            <td>{{.Deadline}}</td>
+            <td>
+                <button class="btn-icon"
+                    onclick="event.stopPropagation(); editEntity('projects', '{{.ID}}')">✏️</button>
+                <button class="btn-icon danger"
+                    onclick="event.stopPropagation(); deleteEntity('projects', '{{.ID}}')">🗑️</button>
+            </td>
+        </tr>
+        {{end}}
+    </tbody>
+</table>
+{{end}}
+
+{{define "header"}}Проекты{{end}}
+{{define "title"}}Проекты{{end}}

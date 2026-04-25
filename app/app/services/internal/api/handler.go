@@ -21,35 +21,53 @@ func NewHandler(svc *service.Service) *Handler {
 func (h *Handler) SetupRoutes() *http.ServeMux {
 	mux := http.NewServeMux()
 
+	// Статические файлы (из локальной папки static)
+	staticDir := "static"
+	mux.Handle("GET /static/", http.StripPrefix("/static/", http.FileServer(http.Dir(staticDir))))
+
+	// Главная страница
+	mux.HandleFunc("GET /", h.IndexPage)
+
+	// HTML Views (SSR)
+	mux.HandleFunc("GET /universities", h.UniversitiesPage)
+	mux.HandleFunc("GET /students", h.StudentsPage)
+	mux.HandleFunc("GET /teachers", h.TeachersPage)
+	mux.HandleFunc("GET /projects", h.ProjectsPage)
+	mux.HandleFunc("GET /departments", h.DepartmentsPage)
+	mux.HandleFunc("GET /groups", h.GroupsPage)
+	mux.HandleFunc("GET /subjects", h.SubjectsPage)
+
 	// Departments
-	mux.HandleFunc("GET /departments", h.GetDepartments)
-	mux.HandleFunc("GET /departments/{id}", h.GetDepartmentByID)
+	mux.HandleFunc("GET /api/departments", h.GetDepartments)
+	mux.HandleFunc("GET /api/departments/{id}", h.GetDepartmentByID)
 
 	// Subjects
-	mux.HandleFunc("GET /subjects", h.GetSubjects)
+	mux.HandleFunc("GET /api/subjects", h.GetSubjects)
+	mux.HandleFunc("GET /api/subjects/{id}", h.GetSubjectByID)
 
 	// Universities
-	mux.HandleFunc("GET /universities", h.GetUniversities)
-	mux.HandleFunc("GET /universities/{id}", h.GetUniversityByID)
-	mux.HandleFunc("GET /universities/{id}/stats", h.GetUniversityStats)
+	mux.HandleFunc("GET /api/universities", h.GetUniversities)
+	mux.HandleFunc("GET /api/universities/{id}", h.GetUniversityByID)
+	mux.HandleFunc("GET /api/universities/{id}/stats", h.GetUniversityStats)
 
 	// Groups
-	mux.HandleFunc("GET /groups", h.GetGroups)
-	mux.HandleFunc("GET /groups/{id}", h.GetGroupByID)
+	mux.HandleFunc("GET /api/groups", h.GetGroups)
+	mux.HandleFunc("GET /api/groups/{id}", h.GetGroupByID)
 
 	// Students
-	mux.HandleFunc("GET /students", h.GetStudents)
-	mux.HandleFunc("GET /students/{id}", h.GetStudentDetails)
-	mux.HandleFunc("GET /students/{id}/gpa", h.GetStudentGPA)
+	mux.HandleFunc("GET /api/students", h.GetStudents)
+	mux.HandleFunc("GET /api/students/{id}", h.GetStudentDetails)
+	mux.HandleFunc("GET /api/students/{id}/gpa", h.GetStudentGPA)
 
 	// Teachers
-	mux.HandleFunc("GET /teachers", h.GetTeachers)
-	mux.HandleFunc("GET /teachers/{id}", h.GetTeacherByID)
+	mux.HandleFunc("GET /api/teachers", h.GetTeachers)
+	mux.HandleFunc("GET /api/teachers/{id}", h.GetTeacherByID)
 
 	// Projects
-	mux.HandleFunc("GET /projects", h.GetProjects)
-	mux.HandleFunc("GET /projects/{id}/stats", h.GetProjectStats)
-	mux.HandleFunc("GET /projects/{id}/participants", h.GetProjectParticipants)
+	mux.HandleFunc("GET /api/projects", h.GetProjects)
+	mux.HandleFunc("GET /api/projects/{id}", h.GetProjectByID)
+	mux.HandleFunc("GET /api/projects/{id}/stats", h.GetProjectStats)
+	mux.HandleFunc("GET /api/projects/{id}/participants", h.GetProjectParticipants)
 
 	return mux
 }

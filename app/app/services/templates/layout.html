@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{block "title" .}}Управление проектами{{end}}</title>
+    <link rel="stylesheet" href="/static/styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- Боковая панель -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h2>Меню</h2>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="/universities" class="nav-item {{if eq .Entity " universities"}}active{{end}}">Университеты</a>
+                <a href="/departments" class="nav-item {{if eq .Entity " departments"}}active{{end}}">Кафедры</a>
+                <a href="/groups" class="nav-item {{if eq .Entity " groups"}}active{{end}}">Группы</a>
+                <a href="/students" class="nav-item {{if eq .Entity " students"}}active{{end}}">Студенты</a>
+                <a href="/teachers" class="nav-item {{if eq .Entity " teachers"}}active{{end}}">Преподаватели</a>
+                <a href="/projects" class="nav-item {{if eq .Entity " projects"}}active{{end}}">Проекты</a>
+                <a href="/subjects" class="nav-item {{if eq .Entity " subjects"}}active{{end}}">Предметы</a>
+            </nav>
+        </aside>
+
+        <!-- Основной контент -->
+        <main class="main-content">
+            <header class="top-bar">
+                <div class="actions">
+                    <button id="refresh-btn" class="btn" onclick="location.reload()">Обновить</button>
+                    <button id="add-btn" class="btn btn-primary">Добавить</button>
+                </div>
+            </header>
+
+            <div class="content-body">
+                <div class="view-header">
+                    <h1>{{block "header" .}}Данные{{end}}</h1>
+                </div>
+
+                <div class="table-container">
+                    {{template "content" .}}
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Общие модальные окна -->
+    {{template "modals" .}}
+
+    <script src="/static/app.js"></script>
+</body>
+
+</html>

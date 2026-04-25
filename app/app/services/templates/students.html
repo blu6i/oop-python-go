@@ -1,0 +1,38 @@
+{{define "content"}}
+<table id="data-table">
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>ФИО</th>
+            <th>Университет</th>
+            <th>Группа</th>
+            <th>Дата добавления</th>
+            <th>Действия</th>
+        </tr>
+    </thead>
+    <tbody>
+        {{range .Data}}
+        <tr onclick="viewDetails('students', '{{.ID}}')">
+            <td>{{.ID}}</td>
+            <td>{{.FullName}}</td>
+            <td>{{.UniversityName}}</td>
+            <td>{{.GroupName}}</td>
+            <td>{{.AddedAt}}</td>
+            <td>
+                <button class="btn-icon"
+                    onclick="event.stopPropagation(); editEntity('students', '{{.ID}}')">✏️</button>
+                <button class="btn-icon danger"
+                    onclick="event.stopPropagation(); deleteEntity('students', '{{.ID}}')">🗑️</button>
+            </td>
+        </tr>
+        {{else}}
+        <tr>
+            <td colspan="6" style="text-align: center;">Нет данных</td>
+        </tr>
+        {{end}}
+    </tbody>
+</table>
+{{end}}
+
+{{define "header"}}Студенты{{end}}
+{{define "title"}}Студенты{{end}}

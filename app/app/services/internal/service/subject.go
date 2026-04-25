@@ -2,24 +2,23 @@ package service
 
 import (
 	"context"
-	"fmt"
 
 	"app.services/internal/models"
 )
 
-// У предметов нет сложных агрегированных ответов в API.md, поэтому возвращаем как есть.
-func (s *Service) GetSubjectsList(ctx context.Context) ([]models.NestedItem, error) {
+func (s *Service) GetSubjectsList(ctx context.Context) ([]models.PythonSubject, error) {
+	return s.client.GetSubjects(ctx)
+}
+
+func (s *Service) GetSubjectByID(ctx context.Context, id int) (*models.PythonSubject, error) {
 	subjects, err := s.client.GetSubjects(ctx)
 	if err != nil {
-		return nil, fmt.Errorf("fetch subjects: %w", err)
+		return nil, err
 	}
-
-	var result []models.NestedItem
-	for _, subj := range subjects {
-		result = append(result, models.NestedItem{
-			ID:   subj.ID,
-			Name: subj.Name,
-		})
+	for _, s := range subjects {
+		if s.ID == id {
+			return &s, nil
+		}
 	}
-	return result, nil
+	return nil, nil
 }

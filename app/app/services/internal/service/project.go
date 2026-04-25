@@ -14,16 +14,21 @@ func (s *Service) GetProjectsList(ctx context.Context) ([]models.ProjectResponse
 		return nil, fmt.Errorf("fetch projects: %w", err)
 	}
 
-	persons, _ := s.client.GetPersons(ctx)
-	personMap := make(map[int]string)
-	for _, p := range persons {
-		personMap[p.ID] = p.LastName + " " + p.FirstName
+	teachers, err := s.client.GetTeachers(ctx)
+	if err != nil {
+		// Если не удалось получить преподавателей, логируем, но продолжаем (будет Unknown)
+		fmt.Printf("Error fetching teachers for project names: %v\n", err)
+	}
+
+	teacherMap := make(map[int]string)
+	for _, t := range teachers {
+		teacherMap[t.ID] = t.LastName + " " + t.FirstName
 	}
 
 	var result []models.ProjectResponse
 	for _, p := range projects {
 		ownerName := "Unknown"
-		if name, ok := personMap[p.OwnerID]; ok {
+		if name, ok := teacherMap[p.OwnerID]; ok {
 			ownerName = name
 		}
 
@@ -47,6 +52,51 @@ func (s *Service) GetProjectsList(ctx context.Context) ([]models.ProjectResponse
 		})
 	}
 	return result, nil
+}
+
+func (s *Service) GetProjectByID(ctx context.Context, id int) (*models.ProjectResponse, error) {
+	projects, err := s.client.GetProjects(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	var target *models.PythonProject
+	for _, p := range projects {
+		if p.ID == id {
+			target = &p
+			break
+		}
+	}
+	if target == nil {
+		return nil, nil
+	}
+
+	teachers, _ := s.client.GetTeachers(ctx)
+	ownerName := "Unknown"
+	for _, t := range teachers {
+		if t.ID == target.OwnerID {
+			ownerName = t.LastName + " " + t.FirstName
+			break
+		}
+	}
+
+	desc := ""
+	if target.Description != nil {
+		desc = *target.Description
+	}
+	dl := ""
+	if target.Deadline != nil {
+		dl = *target.Deadline
+	}
+
+	return &models.ProjectResponse{
+		ID:          target.ID,
+		Title:       target.Title,
+		Description: desc,
+		Status:      target.Status,
+		OwnerName:   ownerName,
+		Deadline:    dl,
+	}, nil
 }
 
 func (s *Service) GetProjectStats(ctx context.Context, projectID int) (*models.ProjectStatsResponse, error) {

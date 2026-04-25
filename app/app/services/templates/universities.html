@@ -1,0 +1,28 @@
+{{define "content"}}
+<table id="data-table">
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Название</th>
+            <th>Действия</th>
+        </tr>
+    </thead>
+    <tbody>
+        {{range .Data}}
+        <tr onclick="viewDetails('universities', '{{.ID}}')">
+            <td>{{.ID}}</td>
+            <td>{{.Name}}</td>
+            <td>
+                <button class="btn-icon"
+                    onclick="event.stopPropagation(); editEntity('universities', '{{.ID}}')">✏️</button>
+                <button class="btn-icon danger"
+                    onclick="event.stopPropagation(); deleteEntity('universities', '{{.ID}}')">🗑️</button>
+            </td>
+        </tr>
+        {{end}}
+    </tbody>
+</table>
+{{end}}
+
+{{define "header"}}Университеты{{end}}
+{{define "title"}}Университеты{{end}}
