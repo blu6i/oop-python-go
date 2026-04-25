@@ -22,17 +22,17 @@ type UniversityDetailsResponse struct {
 }
 
 type UniversityStatsResponse struct {
-	TeachersCount int     `json:"teachers_count"`
-	StudentsCount int     `json:"students_count"`
-	GroupsCount   int     `json:"groups_count"`
-	AverageGPA    float64 `json:"average_gpa"`
+	TeachersCount int     `json:"teachersCount"`
+	StudentsCount int     `json:"studentsCount"`
+	GroupsCount   int     `json:"groupsCount"`
+	AverageGPA    float64 `json:"averageGpa"`
 }
 
 // --- Кафедры ---
 type DepartamentResponse struct {
 	ID             int          `json:"id"`
 	Name           string       `json:"name"`
-	UniversityName string       `json:"university_name"`
+	UniversityName string       `json:"universityName"`
 	Teachers       []NestedItem `json:"teachers"`
 }
 
@@ -40,31 +40,31 @@ type DepartamentResponse struct {
 type GroupResponse struct {
 	ID             int          `json:"id"`
 	Name           string       `json:"name"`
-	UniversityName string       `json:"university_name"`
+	UniversityName string       `json:"universityName"`
 	Students       []NestedItem `json:"students"`
 }
 
 // --- Пользователи ---
 type StudentResponse struct {
 	ID             int      `json:"id"`
-	FullName       string   `json:"full_name"`
-	UniversityName string   `json:"university_name"`
-	GroupName      string   `json:"group_name"`
-	AddedAt        string   `json:"added_at"`
+	FullName       string   `json:"fullName"`
+	UniversityName string   `json:"universityName"`
+	GroupName      string   `json:"groupName"`
+	AddedAt        string   `json:"addedAt"`
 	Subjects       []string `json:"subjects"`
 }
 
 type StudentGPAResponse struct {
-	StudentID int     `json:"student_id"`
-	FullName  string  `json:"full_name"`
+	StudentID int     `json:"studentId"`
+	FullName  string  `json:"fullName"`
 	GPA       float64 `json:"gpa"`
 }
 
 type TeacherResponse struct {
 	ID              int          `json:"id"`
-	FullName        string       `json:"full_name"`
-	UniversityName  string       `json:"university_name"`
-	DepartamentName string       `json:"departament_name"`
+	FullName        string       `json:"fullName"`
+	UniversityName  string       `json:"universityName"`
+	DepartamentName string       `json:"departmentName"`
 	Subjects        []string     `json:"subjects"`
 	Projects        []NestedItem `json:"projects"` // Проекты, которыми руководит
 }
@@ -75,21 +75,21 @@ type ProjectResponse struct {
 	Title       string `json:"title"`
 	Description string `json:"description,omitempty"`
 	Status      string `json:"status"`
-	OwnerName   string `json:"owner_name"`
+	OwnerName   string `json:"ownerName"`
 	Deadline    string `json:"deadline,omitempty"`
 }
 
 type ProjectParticipant struct {
-	StudentID int    `json:"student_id"`
-	FullName  string `json:"full_name"`
-	GroupName string `json:"group_name"`
+	StudentID int    `json:"studentId"`
+	FullName  string `json:"fullName"`
+	GroupName string `json:"groupName"`
 	Grade     string `json:"grade"` // Оценка, если выставлена (e.g., "A", "B")
 }
 
 type ProjectStatsResponse struct {
-	ProjectID         int     `json:"project_id"`
+	ProjectID         int     `json:"projectId"`
 	Title             string  `json:"title"`
-	ParticipantsCount int     `json:"participants_count"`
-	AverageGrade      float64 `json:"average_grade,omitempty"` // Если оценки цифровые, иначе пусто
+	ParticipantsCount int     `json:"participantsCount"`
+	AverageGrade      float64 `json:"averageGrade,omitempty"` // Если оценки цифровые, иначе пусто
 	Status            string  `json:"status"`
 }

@@ -1,7 +1,5 @@
 package models
 
-import "time"
-
 // --- Базовые сырые Pydantic DTO (То, что мы получаем от Python слоя) ---
 
 type PythonUniversity struct {
@@ -27,32 +25,44 @@ type PythonSubject struct {
 }
 
 type PythonPerson struct {
-	ID           int       `json:"id"`
-	AddedAt      time.Time `json:"added_at"`
-	LastName     string    `json:"last_name"`
-	FirstName    string    `json:"first_name"`
-	MiddleName   *string   `json:"middle_name"`
-	UniversityID int       `json:"university_id"`
+	ID           int     `json:"id"`
+	AddedAt      string  `json:"added_at"`
+	LastName     string  `json:"last_name"`
+	FirstName    string  `json:"first_name"`
+	MiddleName   *string `json:"middle_name"`
+	UniversityID int     `json:"university_id"`
 }
 
 type PythonStudent struct {
-	PersonID     int `json:"id"` // Мы используем id как person_id т.к наследование в Pydantic
-	StudyGroupID int `json:"study_group_id"`
+	ID           int             `json:"id"`
+	LastName     string          `json:"last_name"`
+	FirstName    string          `json:"first_name"`
+	MiddleName   *string         `json:"middle_name"`
+	UniversityID int             `json:"university_id"`
+	AddedAt      string          `json:"added_at"`
+	GroupID      int             `json:"group_id"`
+	Subjects     []PythonSubject `json:"subjects"`
 }
 
 type PythonTeacher struct {
-	PersonID      int `json:"id"`
-	DepartamentID int `json:"departament_id"`
+	ID            int             `json:"id"`
+	LastName      string          `json:"last_name"`
+	FirstName     string          `json:"first_name"`
+	MiddleName    *string         `json:"middle_name"`
+	UniversityID  int             `json:"university_id"`
+	AddedAt       string          `json:"added_at"`
+	DepartamentID int             `json:"departament_id"`
+	Subjects      []PythonSubject `json:"subjects"`
 }
 
 type PythonProject struct {
-	ID          int       `json:"id"`
-	CreatedAt   time.Time `json:"created_at"`
-	Title       string    `json:"title"`
-	Description *string   `json:"description"`
-	OwnerID     int       `json:"owner_id"`
-	Status      string    `json:"status"`
-	Deadline    *string   `json:"deadline"` // Или time.Time, если API отдает строку с датой
+	ID          int     `json:"id"`
+	CreatedAt   string  `json:"created_at"`
+	Title       string  `json:"title"`
+	Description *string `json:"description"`
+	OwnerID     int     `json:"owner_id"`
+	Status      string  `json:"status"`
+	Deadline    *string `json:"deadline"` // Или time.Time, если API отдает строку с датой
 }
 
 type PythonProjectStudent struct {
