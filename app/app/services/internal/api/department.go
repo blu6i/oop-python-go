@@ -5,13 +5,6 @@ import (
 	"strconv"
 )
 
-// GetDepartments godoc
-// @Summary Получить список кафедр
-// @Description Возвращает все кафедры с названием их университетов
-// @Tags departments
-// @Produce json
-// @Success 200 {array} models.DepartamentResponse
-// @Router /departments [get]
 func (h *Handler) GetDepartments(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 
@@ -24,15 +17,6 @@ func (h *Handler) GetDepartments(w http.ResponseWriter, r *http.Request) {
 	respondJSON(w, http.StatusOK, resp)
 }
 
-// GetDepartmentByID godoc
-// @Summary Получить детали кафедры
-// @Description Возвращает детали кафедры, включая полный список её преподавателей
-// @Tags departments
-// @Produce json
-// @Param id path int true "ID Кафедры"
-// @Success 200 {object} models.DepartamentResponse
-// @Failure 404 {object} map[string]string
-// @Router /departments/{id} [get]
 func (h *Handler) GetDepartmentByID(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	idParam := r.PathValue("id") // Фича Go 1.22

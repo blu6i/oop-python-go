@@ -5,13 +5,16 @@ import (
 	"strconv"
 )
 
-// GetStudentDetails godoc
-// @Summary Получить данные студента
-// @Tags students
-// @Produce json
-// @Param id path int true "ID Студента"
-// @Success 200 {object} models.StudentResponse
-// @Router /students/{id} [get]
+func (h *Handler) GetStudents(w http.ResponseWriter, r *http.Request) {
+	ctx := r.Context()
+	resp, err := h.Service.GetStudentsList(ctx)
+	if err != nil {
+		respondError(w, http.StatusInternalServerError, err.Error())
+		return
+	}
+	respondJSON(w, http.StatusOK, resp)
+}
+
 func (h *Handler) GetStudentDetails(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	id, err := strconv.Atoi(r.PathValue("id"))
@@ -32,13 +35,6 @@ func (h *Handler) GetStudentDetails(w http.ResponseWriter, r *http.Request) {
 	respondJSON(w, http.StatusOK, resp)
 }
 
-// GetStudentGPA godoc
-// @Summary Рассчитать GPA студента
-// @Tags students
-// @Produce json
-// @Param id path int true "ID Студента"
-// @Success 200 {object} models.StudentGPAResponse
-// @Router /students/{id}/gpa [get]
 func (h *Handler) GetStudentGPA(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	id, err := strconv.Atoi(r.PathValue("id"))

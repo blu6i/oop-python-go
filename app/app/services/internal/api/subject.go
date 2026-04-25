@@ -4,13 +4,6 @@ import (
 	"net/http"
 )
 
-// GetSubjects godoc
-// @Summary Получить предметы
-// @Description Возвращает плоский список всех доступных дисциплин
-// @Tags subjects
-// @Produce json
-// @Success 200 {array} models.NestedItem
-// @Router /subjects [get]
 func (h *Handler) GetSubjects(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 
