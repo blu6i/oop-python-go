@@ -52,7 +52,7 @@ const ENTITY_CONFIG = {
         hasDetails: true,
         columns: [
             { key: 'id', label: 'ID' },
-            { key: 'fullName', label: 'ФИО', render: (val, row) => `${row.lastName} ${row.firstName} ${row.middleName || ''}` },
+            { key: 'fullName', label: 'ФИО' },
             { key: 'universityName', label: 'Университет' },
             { key: 'groupName', label: 'Группа' }
         ],
@@ -70,7 +70,7 @@ const ENTITY_CONFIG = {
         hasDetails: true,
         columns: [
             { key: 'id', label: 'ID' },
-            { key: 'fullName', label: 'ФИО', render: (val, row) => `${row.lastName} ${row.firstName} ${row.middleName || ''}` },
+            { key: 'fullName', label: 'ФИО' },
             { key: 'universityName', label: 'Университет' },
             { key: 'departmentName', label: 'Кафедра' }
         ],
@@ -132,7 +132,7 @@ const els = {
     modalTitle: document.getElementById('modal-title'),
     form: document.getElementById('entity-form'),
     formFields: document.getElementById('form-fields'),
-    
+
     detailsModal: document.getElementById('details-modal'),
     detailsContent: document.getElementById('details-content'),
     projectParticipantsSection: document.getElementById('project-participants-section'),
@@ -168,7 +168,7 @@ async function apiCall(endpoint, options = {}) {
 
 function renderTable() {
     const config = ENTITY_CONFIG[state.currentEntity];
-    
+
     // Заголовок
     els.tableHead.innerHTML = '';
     config.columns.forEach(col => {
@@ -227,14 +227,14 @@ async function fetchData() {
  */
 async function openDetails(id) {
     if (!ENTITY_CONFIG[state.currentEntity].hasDetails) return;
-    
+
     state.currentDetailId = id;
     try {
         const url = `${ENTITY_CONFIG[state.currentEntity].endpoint}/${id}`;
         const data = await apiCall(url);
-        
+
         els.detailsContent.innerHTML = '';
-        
+
         function renderValue(val) {
             if (Array.isArray(val)) {
                 return val.map(i => (typeof i === 'object' && i !== null ? (i.name || i.fullName || i.id) : i)).join(', ') || 'нет';
@@ -247,7 +247,7 @@ async function openDetails(id) {
 
         Object.entries(data).forEach(([key, value]) => {
             if (key === 'participants') return; // Пропускаем, так как есть отдельная таблица
-            
+
             const div = document.createElement('div');
             div.className = 'detail-row';
             div.innerHTML = `<span class="detail-label">${key}:</span> <span class="detail-value">${renderValue(value)}</span>`;
@@ -296,14 +296,14 @@ function openModal(id = null) {
     state.editingId = id;
     const config = ENTITY_CONFIG[state.currentEntity];
     els.modalTitle.textContent = id ? 'Редактировать' : 'Добавить';
-    
+
     els.formFields.innerHTML = '';
     const item = id ? state.data.find(d => d.id == id) : {};
 
     config.fields.forEach(f => {
         const group = document.createElement('div');
         group.className = 'form-group';
-        
+
         let inputHtml = '';
         if (f.type === 'select') {
             inputHtml = `<select name="${f.name}" ${f.required ? 'required' : ''}>
@@ -409,7 +409,7 @@ els.participantsBody.addEventListener('change', async (e) => {
         const sid = e.target.dataset.sid;
         const grade = e.target.value;
         try {
-            await apiCall(`/projects/${state.currentDetailId}/students/${sid}`, { 
+            await apiCall(`/projects/${state.currentDetailId}/students/${sid}`, {
                 method: 'PATCH',
                 body: JSON.stringify({ grade: Number(grade) })
             });
