@@ -65,3 +65,39 @@ func (s *Service) GetUniversitiesList(ctx context.Context) ([]models.UniversityR
 	}
 	return result, nil
 }
+
+func (s *Service) GetUniversityStats(ctx context.Context, id int) (*models.UniversityStatsResponse, error) {
+	// 1. Проверяем существование
+	uni, err := s.client.GetUniversity(ctx, id)
+	if err != nil || uni == nil {
+		return nil, fmt.Errorf("university not found")
+	}
+
+	// 2. Считаем статистику
+	allStudents, _ := s.client.GetStudents(ctx)
+	allTeachers, _ := s.client.GetTeachers(ctx)
+	allGroups, _ := s.client.GetGroups(ctx)
+
+	var stCount, tCount, gCount int
+	for _, st := range allStudents {
+		if st.UniversityID == id {
+			stCount++
+		}
+	}
+	for _, t := range allTeachers {
+		if t.UniversityID == id {
+			tCount++
+		}
+	}
+	for _, g := range allGroups {
+		if g.UniversityID == id {
+			gCount++
+		}
+	}
+
+	return &models.UniversityStatsResponse{
+		TeachersCount: tCount,
+		StudentsCount: stCount,
+		GroupsCount:   gCount,
+	}, nil
+}

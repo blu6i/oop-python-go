@@ -61,22 +61,14 @@ func (s *Service) GetGroupDetails(ctx context.Context, id int) (*models.GroupRes
 	}
 
 	allStudents, _ := s.client.GetStudents(ctx)
-	allPersons, _ := s.client.GetPersons(ctx)
-
-	personMap := make(map[int]models.PythonPerson)
-	for _, p := range allPersons {
-		personMap[p.ID] = p
-	}
 
 	var students []models.NestedItem
 	for _, st := range allStudents {
-		if st.StudyGroupID == id {
+		if st.GroupID == id {
 			name := "Unknown"
-			if p, ok := personMap[st.PersonID]; ok {
-				name = p.LastName + " " + p.FirstName
-			}
+			name = st.LastName + " " + st.FirstName
 			students = append(students, models.NestedItem{
-				ID:   st.PersonID,
+				ID:   st.ID,
 				Name: name,
 			})
 		}

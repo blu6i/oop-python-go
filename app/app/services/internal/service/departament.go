@@ -72,26 +72,12 @@ func (s *Service) GetDepartamentDetails(ctx context.Context, id int) (*models.De
 		return nil, fmt.Errorf("fetch teachers: %w", err)
 	}
 
-	// Нам нужны имена преподов, поэтому надо забрать Persons
-	allPersons, err := s.client.GetPersons(ctx)
-	if err != nil {
-		return nil, fmt.Errorf("fetch persons: %w", err)
-	}
-
-	personMap := make(map[int]models.PythonPerson)
-	for _, p := range allPersons {
-		personMap[p.ID] = p
-	}
-
 	var teachers []models.NestedItem
 	for _, t := range allTeachers {
-		if t.DepartamentID == id { // препод этой кафедры
-			name := "Unknown"
-			if p, ok := personMap[t.PersonID]; ok {
-				name = p.LastName + " " + p.FirstName
-			}
+		if t.DepartamentID == id {
+			name := t.LastName + " " + t.FirstName
 			teachers = append(teachers, models.NestedItem{
-				ID:   t.PersonID,
+				ID:   t.ID,
 				Name: name,
 			})
 		}
