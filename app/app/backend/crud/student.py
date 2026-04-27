@@ -21,13 +21,11 @@ class CRUDStudent(CRUDBase[Student, StudentCreate, StudentUpdate]):
         except SQLAlchemyError as e:
             raise DatabaseError(f"Database error while fetching Student: {str(e)}")
 
-    async def get_all(self, db: AsyncSession, skip: int = 0, limit: int = 100) -> typing.List[Student]:
+    async def get_all(self, db: AsyncSession) -> typing.List[Student]:
         try:
             result = await db.execute(
                 select(Student)
                 .options(selectinload(Student.subjects))
-                .offset(skip)
-                .limit(limit)
             )
             return list(result.scalars().all())
         except SQLAlchemyError as e:
