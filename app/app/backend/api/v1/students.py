@@ -7,6 +7,8 @@ from app.backend.crud.base import DatabaseError, IntegrityDatabaseError, NotFoun
 from app.backend.crud.student import student as crud_student
 from app.backend.schemes.student import StudentCreate, StudentRead, StudentUpdate
 
+from app.backend.core.logger import log
+
 Session = Annotated[AsyncSession, Depends(async_db.get_session)]
 
 router = APIRouter(
@@ -28,10 +30,14 @@ async def get_students(db: Session):
 @router.post('/', response_model=StudentRead, status_code=status.HTTP_201_CREATED)
 async def create_student(student_in: StudentCreate, db: Session):
     try:
-        return await crud_student.create(db, obj_in=student_in)
+        obj = await crud_student.create(db, obj_in=student_in)
+        return await crud_student.get(db, obj.person_id)
     except IntegrityDatabaseError as e:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
     except DatabaseError as e:
+        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=str(e))
+    except Exception as e:
+        log.exception(e)
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=str(e))
 
 @router.patch('/{person_id}', response_model=StudentRead)

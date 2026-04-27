@@ -108,3 +108,45 @@ func (s *Service) GetDepartamentDetails(ctx context.Context, id int) (*models.De
 		Teachers:       teachers,
 	}, nil
 }
+func (s *Service) CreateDepartament(ctx context.Context, name string, uniID int, uniName string) (*models.PythonDepartament, error) {
+	if name == "" {
+		return nil, fmt.Errorf("department name cannot be empty")
+	}
+
+	// 1. Поиск ID универа
+	if uniID == 0 && uniName != "" {
+		if cached, ok := s.cache.Get("uni_list_id_asc"); ok {
+			unis := cached.([]models.UniversityResponse)
+			for _, u := range unis {
+				if u.Name == uniName {
+					uniID = u.ID
+					break
+				}
+			}
+		}
+		if uniID == 0 {
+			unis, _ := s.client.GetUniversities(ctx)
+			for _, u := range unis {
+				if u.Name == uniName {
+					uniID = u.ID
+					break
+				}
+			}
+		}
+	}
+	if uniID == 0 {
+		return nil, fmt.Errorf("university is required")
+	}
+
+	// 2. Создание
+	dept, err := s.client.CreateDepartament(ctx, models.PythonDepartamentInput{
+		Name:         name,
+		UniversityID: uniID,
+	})
+	if err != nil {
+		return nil, fmt.Errorf("failed to create department: %w", err)
+	}
+
+	s.cache.Clear()
+	return dept, nil
+}

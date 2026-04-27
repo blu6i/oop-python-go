@@ -1,9 +1,33 @@
 package api
 
 import (
+	"encoding/json"
 	"net/http"
 	"strconv"
 )
+
+func (h *Handler) CreateTeacher(w http.ResponseWriter, r *http.Request) {
+	var input struct {
+		LastName       string `json:"lastName"`
+		FirstName      string `json:"firstName"`
+		MiddleName     string `json:"middleName"`
+		UniversityID   int    `json:"universityId"`
+		UniversityName string `json:"universityName"`
+		DepartmentID   int    `json:"departmentId"`
+		DepartmentName string `json:"departmentName"`
+	}
+	if err := json.NewDecoder(r.Body).Decode(&input); err != nil {
+		respondError(w, http.StatusBadRequest, "Invalid JSON body")
+		return
+	}
+
+	resp, err := h.Service.CreateTeacher(r.Context(), input.LastName, input.FirstName, input.MiddleName, input.UniversityID, input.UniversityName, input.DepartmentID, input.DepartmentName)
+	if err != nil {
+		respondError(w, http.StatusInternalServerError, err.Error())
+		return
+	}
+	respondJSON(w, http.StatusCreated, resp)
+}
 
 func (h *Handler) GetTeachers(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()

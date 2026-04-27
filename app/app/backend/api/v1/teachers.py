@@ -28,7 +28,8 @@ async def get_teachers(db: Session):
 @router.post('/', response_model=TeacherRead, status_code=status.HTTP_201_CREATED)
 async def create_teacher(teacher_in: TeacherCreate, db: Session):
     try:
-        return await crud_teacher.create(db, obj_in=teacher_in)
+        obj = await crud_teacher.create(db, obj_in=teacher_in)
+        return await crud_teacher.get(db, obj.person_id)
     except IntegrityDatabaseError as e:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
     except DatabaseError as e:

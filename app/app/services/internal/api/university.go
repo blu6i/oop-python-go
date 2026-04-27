@@ -1,9 +1,27 @@
 package api
 
 import (
+	"encoding/json"
 	"net/http"
 	"strconv"
 )
+
+func (h *Handler) CreateUniversity(w http.ResponseWriter, r *http.Request) {
+	var input struct {
+		Name string `json:"name"`
+	}
+	if err := json.NewDecoder(r.Body).Decode(&input); err != nil {
+		respondError(w, http.StatusBadRequest, "Invalid JSON body")
+		return
+	}
+
+	resp, err := h.Service.CreateUniversity(r.Context(), input.Name)
+	if err != nil {
+		respondError(w, http.StatusInternalServerError, err.Error())
+		return
+	}
+	respondJSON(w, http.StatusCreated, resp)
+}
 
 func (h *Handler) GetUniversities(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()

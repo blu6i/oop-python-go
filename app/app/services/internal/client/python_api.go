@@ -92,3 +92,31 @@ func (a *API) CreatePerson(ctx context.Context, in models.PythonPersonInput) (*m
 func (a *API) CreateStudent(ctx context.Context, in models.PythonStudentInput) (*models.PythonStudent, error) {
 	return Create[models.PythonStudent](a.client, ctx, "/students/", in)
 }
+
+func (a *API) CreateUniversity(ctx context.Context, in models.PythonUniversityInput) (*models.PythonUniversity, error) {
+	return Create[models.PythonUniversity](a.client, ctx, "/universities/", in)
+}
+
+func (a *API) CreateDepartament(ctx context.Context, in models.PythonDepartamentInput) (*models.PythonDepartament, error) {
+	return Create[models.PythonDepartament](a.client, ctx, "/departaments/", in)
+}
+
+func (a *API) CreateGroup(ctx context.Context, in models.PythonStudyGroupInput) (*models.PythonStudyGroup, error) {
+	return Create[models.PythonStudyGroup](a.client, ctx, "/study-groups/", in)
+}
+
+func (a *API) CreateSubject(ctx context.Context, in models.PythonSubjectInput) (*models.PythonSubject, error) {
+	return Create[models.PythonSubject](a.client, ctx, "/subjects/", in)
+}
+
+func (a *API) CreateTeacher(ctx context.Context, in models.PythonTeacherInput) (*models.PythonTeacher, error) {
+	return Create[models.PythonTeacher](a.client, ctx, "/teachers/", in)
+}
+
+func (a *API) CreateProject(ctx context.Context, in models.PythonProjectInput) (*models.PythonProject, error) {
+	return Create[models.PythonProject](a.client, ctx, "/projects/", in)
+}
+
+func (a *API) CreateProjectStudent(ctx context.Context, in models.PythonProjectStudentInput) (*models.PythonProjectStudent, error) {
+	return Create[models.PythonProjectStudent](a.client, ctx, "/associations/project-student/", in)
+}

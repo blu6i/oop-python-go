@@ -1,9 +1,29 @@
 package api
 
 import (
+	"encoding/json"
 	"net/http"
 	"strconv"
 )
+
+func (h *Handler) CreateGroup(w http.ResponseWriter, r *http.Request) {
+	var input struct {
+		Name           string `json:"name"`
+		UniversityID   int    `json:"universityId"`
+		UniversityName string `json:"universityName"`
+	}
+	if err := json.NewDecoder(r.Body).Decode(&input); err != nil {
+		respondError(w, http.StatusBadRequest, "Invalid JSON body")
+		return
+	}
+
+	resp, err := h.Service.CreateGroup(r.Context(), input.Name, input.UniversityID, input.UniversityName)
+	if err != nil {
+		respondError(w, http.StatusInternalServerError, err.Error())
+		return
+	}
+	respondJSON(w, http.StatusCreated, resp)
+}
 
 func (h *Handler) GetGroups(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()

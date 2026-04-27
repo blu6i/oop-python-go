@@ -100,3 +100,45 @@ func (s *Service) GetGroupDetails(ctx context.Context, id int) (*models.GroupRes
 		Students:       students,
 	}, nil
 }
+func (s *Service) CreateGroup(ctx context.Context, name string, uniID int, uniName string) (*models.PythonStudyGroup, error) {
+	if name == "" {
+		return nil, fmt.Errorf("group name cannot be empty")
+	}
+
+	// 1. Поиск ID универа
+	if uniID == 0 && uniName != "" {
+		if cached, ok := s.cache.Get("uni_list_id_asc"); ok {
+			unis := cached.([]models.UniversityResponse)
+			for _, u := range unis {
+				if u.Name == uniName {
+					uniID = u.ID
+					break
+				}
+			}
+		}
+		if uniID == 0 {
+			unis, _ := s.client.GetUniversities(ctx)
+			for _, u := range unis {
+				if u.Name == uniName {
+					uniID = u.ID
+					break
+				}
+			}
+		}
+	}
+	if uniID == 0 {
+		return nil, fmt.Errorf("university is required")
+	}
+
+	// 2. Создание
+	group, err := s.client.CreateGroup(ctx, models.PythonStudyGroupInput{
+		Name:         name,
+		UniversityID: uniID,
+	})
+	if err != nil {
+		return nil, fmt.Errorf("failed to create group: %w", err)
+	}
+
+	s.cache.Clear()
+	return group, nil
+}

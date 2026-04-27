@@ -86,11 +86,43 @@ type PythonPersonInput struct {
 }
 
 type PythonStudentInput struct {
-	PersonID     int `json:"person_id"`
-	StudyGroupID int `json:"study_group_id"`
+	LastName     string  `json:"last_name"`
+	FirstName    string  `json:"first_name"`
+	MiddleName   *string `json:"middle_name"`
+	UniversityID int     `json:"university_id"`
+	GroupID      int     `json:"group_id"`
 }
 
 type PythonTeacherInput struct {
-	PersonID      int `json:"person_id"`
-	DepartamentID int `json:"departament_id"`
+	LastName      string  `json:"last_name"`
+	FirstName     string  `json:"first_name"`
+	MiddleName    *string `json:"middle_name"`
+	UniversityID  int     `json:"university_id"`
+	DepartamentID int     `json:"departament_id"`
+}
+
+type PythonUniversityInput struct {
+	Name string `json:"name"`
+}
+
+type PythonDepartamentInput struct {
+	Name         string `json:"name"`
+	UniversityID int    `json:"university_id"`
+}
+
+type PythonStudyGroupInput struct {
+	Name         string `json:"name"`
+	UniversityID int    `json:"university_id"`
+}
+
+type PythonSubjectInput struct {
+	Name string `json:"name"`
+}
+
+type PythonProjectInput struct {
+	Title       string  `json:"title"`
+	Description *string `json:"description"`
+	OwnerID     int     `json:"owner_id"`
+	Status      string  `json:"status"`
+	Deadline    *string `json:"deadline"`
 }

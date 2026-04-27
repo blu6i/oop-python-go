@@ -2,6 +2,7 @@ package api
 
 import (
 	"encoding/json"
+	"fmt"
 	"net/http"
 
 	"app.services/internal/service"
@@ -19,6 +20,7 @@ func NewHandler(svc *service.Service) *Handler {
 
 // SetupRoutes настраивает базовый http.ServeMux маршрутизатор (Go 1.22+)
 func (h *Handler) SetupRoutes() *http.ServeMux {
+	fmt.Println("Setting up routes...")
 	mux := http.NewServeMux()
 
 	// Статические файлы (из локальной папки static)
@@ -30,44 +32,67 @@ func (h *Handler) SetupRoutes() *http.ServeMux {
 
 	// HTML Views (SSR)
 	mux.HandleFunc("GET /universities", h.UniversitiesPage)
+	mux.HandleFunc("POST /universities", h.CreateUniversity)
+
 	mux.HandleFunc("GET /students", h.StudentsPage)
+	mux.HandleFunc("POST /students", h.CreateStudent)
+
 	mux.HandleFunc("GET /teachers", h.TeachersPage)
+	mux.HandleFunc("POST /teachers", h.CreateTeacher)
+
 	mux.HandleFunc("GET /projects", h.ProjectsPage)
+	mux.HandleFunc("POST /projects", h.CreateProject)
+
 	mux.HandleFunc("GET /departments", h.DepartmentsPage)
+	mux.HandleFunc("POST /departments", h.CreateDepartament)
+
 	mux.HandleFunc("GET /groups", h.GroupsPage)
+	mux.HandleFunc("POST /groups", h.CreateGroup)
+
 	mux.HandleFunc("GET /subjects", h.SubjectsPage)
+	mux.HandleFunc("POST /subjects", h.CreateSubject)
 
 	// Departments
 	mux.HandleFunc("GET /api/departments", h.GetDepartments)
+	mux.HandleFunc("POST /api/departments", h.CreateDepartament)
 	mux.HandleFunc("GET /api/departments/{id}", h.GetDepartmentByID)
 
 	// Subjects
 	mux.HandleFunc("GET /api/subjects", h.GetSubjects)
+	mux.HandleFunc("POST /api/subjects", h.CreateSubject)
 	mux.HandleFunc("GET /api/subjects/{id}", h.GetSubjectByID)
 
 	// Universities
 	mux.HandleFunc("GET /api/universities", h.GetUniversities)
+	mux.HandleFunc("POST /api/universities", h.CreateUniversity)
+	mux.HandleFunc("POST /api/universities/", h.CreateUniversity)
 	mux.HandleFunc("GET /api/universities/{id}", h.GetUniversityByID)
 	mux.HandleFunc("GET /api/universities/{id}/stats", h.GetUniversityStats)
 
 	// Groups
 	mux.HandleFunc("GET /api/groups", h.GetGroups)
+	mux.HandleFunc("POST /api/groups", h.CreateGroup)
 	mux.HandleFunc("GET /api/groups/{id}", h.GetGroupByID)
 
 	// Students
 	mux.HandleFunc("GET /api/students", h.GetStudents)
+	mux.HandleFunc("POST /api/students", h.CreateStudent)
+	mux.HandleFunc("POST /api/students/", h.CreateStudent)
 	mux.HandleFunc("GET /api/students/{id}", h.GetStudentDetails)
 	mux.HandleFunc("GET /api/students/{id}/gpa", h.GetStudentGPA)
 
 	// Teachers
 	mux.HandleFunc("GET /api/teachers", h.GetTeachers)
+	mux.HandleFunc("POST /api/teachers", h.CreateTeacher)
 	mux.HandleFunc("GET /api/teachers/{id}", h.GetTeacherByID)
 
 	// Projects
 	mux.HandleFunc("GET /api/projects", h.GetProjects)
+	mux.HandleFunc("POST /api/projects", h.CreateProject)
 	mux.HandleFunc("GET /api/projects/{id}", h.GetProjectByID)
 	mux.HandleFunc("GET /api/projects/{id}/stats", h.GetProjectStats)
 	mux.HandleFunc("GET /api/projects/{id}/participants", h.GetProjectParticipants)
+	mux.HandleFunc("POST /api/projects/{id}/participants", h.GetProjectParticipants)
 
 	return mux
 }

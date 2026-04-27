@@ -176,3 +176,73 @@ func (s *Service) GetStudentsList(ctx context.Context, sortBy, order string) ([]
 
 	return result, nil
 }
+func (s *Service) CreateStudent(ctx context.Context, lastName, firstName, middleName string, uniID int, uniName string, groupID int, groupName string) (*models.PythonStudent, error) {
+	// 1. Валидация/Поиск University ID
+	if uniID == 0 && uniName != "" {
+		// Пробуем найти по имени в кэше
+		if cached, ok := s.cache.Get("uni_list_id_asc"); ok {
+			unis := cached.([]models.UniversityResponse)
+			for _, u := range unis {
+				if u.Name == uniName {
+					uniID = u.ID
+					break
+				}
+			}
+		}
+		// Если не нашли в кэше, идем в клиент
+		if uniID == 0 {
+			unis, _ := s.client.GetUniversities(ctx)
+			for _, u := range unis {
+				if u.Name == uniName {
+					uniID = u.ID
+					break
+				}
+			}
+		}
+	}
+
+	if uniID == 0 {
+		return nil, fmt.Errorf("university ID or Name is required and must be valid")
+	}
+
+	// 2. Валидация/Поиск Group ID
+	if groupID == 0 && groupName != "" {
+		if cached, ok := s.cache.Get("group_list_id_asc"); ok {
+			groups := cached.([]models.GroupResponse)
+			for _, g := range groups {
+				if g.Name == groupName && (uniName == "" || g.UniversityName == uniName) {
+					groupID = g.ID
+					break
+				}
+			}
+		}
+		if groupID == 0 {
+			groups, _ := s.client.GetGroups(ctx)
+			for _, g := range groups {
+				if g.Name == groupName && g.UniversityID == uniID {
+					groupID = g.ID
+					break
+				}
+			}
+		}
+	}
+
+	if groupID == 0 {
+		return nil, fmt.Errorf("group ID or Name is required and must be valid")
+	}
+
+	// 3. Создаем Student напрямую (включает в себя Person в схеме Python бэкенда)
+	student, err := s.client.CreateStudent(ctx, models.PythonStudentInput{
+		LastName:     lastName,
+		FirstName:    firstName,
+		MiddleName:   &middleName,
+		UniversityID: uniID,
+		GroupID:      groupID,
+	})
+	if err != nil {
+		return nil, fmt.Errorf("student creation failed: %w", err)
+	}
+
+	s.cache.Clear()
+	return student, nil
+}

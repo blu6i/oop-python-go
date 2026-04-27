@@ -132,3 +132,69 @@ func (s *Service) GetTeacherDetails(ctx context.Context, personID int) (*models.
 		Subjects:        subs,
 	}, nil
 }
+func (s *Service) CreateTeacher(ctx context.Context, lastName, firstName, middleName string, uniID int, uniName string, deptID int, deptName string) (*models.PythonTeacher, error) {
+	// 1. Валидация University
+	if uniID == 0 && uniName != "" {
+		if cached, ok := s.cache.Get("uni_list_id_asc"); ok {
+			unis := cached.([]models.UniversityResponse)
+			for _, u := range unis {
+				if u.Name == uniName {
+					uniID = u.ID
+					break
+				}
+			}
+		}
+		if uniID == 0 {
+			unis, _ := s.client.GetUniversities(ctx)
+			for _, u := range unis {
+				if u.Name == uniName {
+					uniID = u.ID
+					break
+				}
+			}
+		}
+	}
+	if uniID == 0 {
+		return nil, fmt.Errorf("university is required")
+	}
+
+	// 2. Валидация Department
+	if deptID == 0 && deptName != "" {
+		if cached, ok := s.cache.Get("dept_list_id_asc"); ok {
+			depts := cached.([]models.DepartamentResponse)
+			for _, d := range depts {
+				if d.Name == deptName && (uniName == "" || d.UniversityName == uniName) {
+					deptID = d.ID
+					break
+				}
+			}
+		}
+		if deptID == 0 {
+			depts, _ := s.client.GetDepartaments(ctx)
+			for _, d := range depts {
+				if d.Name == deptName && d.UniversityID == uniID {
+					deptID = d.ID
+					break
+				}
+			}
+		}
+	}
+	if deptID == 0 {
+		return nil, fmt.Errorf("department is required")
+	}
+
+	// 3. Create Teacher directly (includes Person in Python backend)
+	teacher, err := s.client.CreateTeacher(ctx, models.PythonTeacherInput{
+		LastName:      lastName,
+		FirstName:     firstName,
+		MiddleName:    &middleName,
+		UniversityID:  uniID,
+		DepartamentID: deptID,
+	})
+	if err != nil {
+		return nil, fmt.Errorf("teacher creation failed: %w", err)
+	}
+
+	s.cache.Clear()
+	return teacher, nil
+}

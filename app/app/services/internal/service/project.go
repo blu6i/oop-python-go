@@ -207,3 +207,60 @@ func (s *Service) GetProjectParticipants(ctx context.Context, projectID int) ([]
 	}
 	return result, nil
 }
+func (s *Service) CreateProject(ctx context.Context, title, description string, ownerName string, status string, deadline string) (*models.PythonProject, error) {
+	// 1. Поиск владельца (преподавателя) по имени
+	// Преподаватели не кэшируются списками Response, поэтому запрашиваем через клиент
+	teachers, err := s.client.GetTeachers(ctx)
+	if err != nil {
+		return nil, fmt.Errorf("fetch teachers for owner lookup: %w", err)
+	}
+
+	ownerID := 0
+	for _, t := range teachers {
+		fullName := t.LastName + " " + t.FirstName
+		if fullName == ownerName {
+			ownerID = t.ID
+			break
+		}
+	}
+
+	if ownerID == 0 {
+		return nil, fmt.Errorf("teacher '%s' not found", ownerName)
+	}
+
+	// 2. Создание
+	var descPtr *string
+	if description != "" {
+		descPtr = &description
+	}
+	var dlPtr *string
+	if deadline != "" {
+		dlPtr = &deadline
+	}
+
+	project, err := s.client.CreateProject(ctx, models.PythonProjectInput{
+		Title:       title,
+		Description: descPtr,
+		OwnerID:     ownerID,
+		Status:      status,
+		Deadline:    dlPtr,
+	})
+	if err != nil {
+		return nil, fmt.Errorf("failed to create project: %w", err)
+	}
+
+	s.cache.Clear()
+	return project, nil
+}
+
+func (s *Service) AddParticipant(ctx context.Context, projectID int, studentID int) error {
+	_, err := s.client.CreateProjectStudent(ctx, models.PythonProjectStudentInput{
+		ProjectID: projectID,
+		StudentID: studentID,
+	})
+	if err != nil {
+		return fmt.Errorf("failed to add participant: %w", err)
+	}
+	s.cache.Clear()
+	return nil
+}

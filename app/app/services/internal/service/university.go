@@ -117,3 +117,19 @@ func (s *Service) GetUniversityStats(ctx context.Context, id int) (*models.Unive
 		GroupsCount:   gCount,
 	}, nil
 }
+func (s *Service) CreateUniversity(ctx context.Context, name string) (*models.PythonUniversity, error) {
+	if name == "" {
+		return nil, fmt.Errorf("university name cannot be empty")
+	}
+
+	// 1. Создаем на бэкенде
+	uni, err := s.client.CreateUniversity(ctx, models.PythonUniversityInput{Name: name})
+	if err != nil {
+		return nil, fmt.Errorf("failed to create university: %w", err)
+	}
+
+	// 2. Инвалидируем кэш списков университетов
+	s.cache.Clear()
+
+	return uni, nil
+}
