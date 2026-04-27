@@ -3,6 +3,7 @@ package service
 import (
 	"context"
 	"fmt"
+	"time"
 
 	"app.services/internal/models"
 )
@@ -51,6 +52,11 @@ func (s *Service) GetUniversityDetails(ctx context.Context, id int) (*models.Uni
 }
 
 func (s *Service) GetUniversitiesList(ctx context.Context, sortBy, order string) ([]models.UniversityResponse, error) {
+	cacheKey := fmt.Sprintf("uni_list_%s_%s", sortBy, order)
+	if cached, ok := s.cache.Get(cacheKey); ok {
+		return cached.([]models.UniversityResponse), nil
+	}
+
 	unis, err := s.client.GetUniversities(ctx)
 	if err != nil {
 		return nil, fmt.Errorf("failed to fetch universities: %w", err)
@@ -72,6 +78,7 @@ func (s *Service) GetUniversitiesList(ctx context.Context, sortBy, order string)
 		SortSlices(result, func(u models.UniversityResponse) string { return u.Name }, order)
 	}
 
+	s.cache.Set(cacheKey, result, 1*time.Minute)
 	return result, nil
 }
 

@@ -3,10 +3,18 @@ package service
 import (
 	"context"
 
+	"fmt"
+	"time"
+
 	"app.services/internal/models"
 )
 
 func (s *Service) GetSubjectsList(ctx context.Context, sortBy, order string) ([]models.PythonSubject, error) {
+	cacheKey := fmt.Sprintf("subject_list_%s_%s", sortBy, order)
+	if cached, ok := s.cache.Get(cacheKey); ok {
+		return cached.([]models.PythonSubject), nil
+	}
+
 	subjects, err := s.client.GetSubjects(ctx)
 	if err != nil {
 		return nil, err
@@ -20,6 +28,7 @@ func (s *Service) GetSubjectsList(ctx context.Context, sortBy, order string) ([]
 		SortSlices(subjects, func(s models.PythonSubject) string { return s.Name }, order)
 	}
 
+	s.cache.Set(cacheKey, subjects, 1*time.Minute)
 	return subjects, nil
 }
 
@@ -28,9 +37,9 @@ func (s *Service) GetSubjectByID(ctx context.Context, id int) (*models.PythonSub
 	if err != nil {
 		return nil, err
 	}
-	for _, s := range subjects {
-		if s.ID == id {
-			return &s, nil
+	for _, sub := range subjects {
+		if sub.ID == id {
+			return &sub, nil
 		}
 	}
 	return nil, nil

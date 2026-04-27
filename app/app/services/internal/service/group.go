@@ -3,11 +3,17 @@ package service
 import (
 	"context"
 	"fmt"
+	"time"
 
 	"app.services/internal/models"
 )
 
 func (s *Service) GetGroupsList(ctx context.Context, sortBy, order string) ([]models.GroupResponse, error) {
+	cacheKey := fmt.Sprintf("group_list_%s_%s", sortBy, order)
+	if cached, ok := s.cache.Get(cacheKey); ok {
+		return cached.([]models.GroupResponse), nil
+	}
+
 	groups, err := s.client.GetGroups(ctx)
 	if err != nil {
 		return nil, fmt.Errorf("fetch groups: %w", err)
@@ -45,10 +51,12 @@ func (s *Service) GetGroupsList(ctx context.Context, sortBy, order string) ([]mo
 		SortSlices(result, func(g models.GroupResponse) string { return g.UniversityName }, order)
 	}
 
+	s.cache.Set(cacheKey, result, 1*time.Minute)
 	return result, nil
 }
 
 func (s *Service) GetGroupDetails(ctx context.Context, id int) (*models.GroupResponse, error) {
+	// 1. Все группы (ищем нужную)
 	groups, err := s.client.GetGroups(ctx)
 	if err != nil {
 		return nil, fmt.Errorf("fetch groups: %w", err)

@@ -3,12 +3,18 @@ package service
 import (
 	"context"
 	"fmt"
+	"time"
 
 	"app.services/internal/models"
 )
 
 // GetDepartamentsList возвращает все кафедры с маппингом названия университета
 func (s *Service) GetDepartamentsList(ctx context.Context, sortBy, order string) ([]models.DepartamentResponse, error) {
+	cacheKey := fmt.Sprintf("dept_list_%s_%s", sortBy, order)
+	if cached, ok := s.cache.Get(cacheKey); ok {
+		return cached.([]models.DepartamentResponse), nil
+	}
+
 	depts, err := s.client.GetDepartaments(ctx)
 	if err != nil {
 		return nil, fmt.Errorf("fetch departaments: %w", err)
@@ -48,6 +54,7 @@ func (s *Service) GetDepartamentsList(ctx context.Context, sortBy, order string)
 		SortSlices(result, func(d models.DepartamentResponse) string { return d.UniversityName }, order)
 	}
 
+	s.cache.Set(cacheKey, result, 1*time.Minute)
 	return result, nil
 }
 
