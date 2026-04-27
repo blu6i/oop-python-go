@@ -2,10 +2,14 @@
 <table id="data-table">
     <thead>
         <tr>
-            <th>ID</th>
-            <th>ФИО</th>
-            <th>Университет</th>
-            <th>Кафедра</th>
+            <th><a href="/teachers?sort=id&order={{.NextOrderId}}">ID {{if eq .SortBy "id"}}{{if eq .SortOrder
+                    "asc"}}↑{{else}}↓{{end}}{{end}}</a></th>
+            <th><a href="/teachers?sort=fullName&order={{.NextOrderFullName}}">ФИО {{if eq .SortBy "fullName"}}{{if eq
+                    .SortOrder "asc"}}↑{{else}}↓{{end}}{{end}}</a></th>
+            <th><a href="/teachers?sort=universityName&order={{.NextOrderUniversity}}">Университет {{if eq .SortBy
+                    "universityName"}}{{if eq .SortOrder "asc"}}↑{{else}}↓{{end}}{{end}}</a></th>
+            <th><a href="/teachers?sort=departmentName&order={{.NextOrderDepartment}}">Кафедра {{if eq .SortBy
+                    "departmentName"}}{{if eq .SortOrder "asc"}}↑{{else}}↓{{end}}{{end}}</a></th>
             <th>Действия</th>
         </tr>
     </thead>
@@ -27,6 +31,5 @@
     </tbody>
 </table>
 {{end}}
-
 {{define "header"}}Преподаватели{{end}}
 {{define "title"}}Преподаватели{{end}}

@@ -50,7 +50,7 @@ func (s *Service) GetUniversityDetails(ctx context.Context, id int) (*models.Uni
 	}, nil
 }
 
-func (s *Service) GetUniversitiesList(ctx context.Context) ([]models.UniversityResponse, error) {
+func (s *Service) GetUniversitiesList(ctx context.Context, sortBy, order string) ([]models.UniversityResponse, error) {
 	unis, err := s.client.GetUniversities(ctx)
 	if err != nil {
 		return nil, fmt.Errorf("failed to fetch universities: %w", err)
@@ -63,6 +63,15 @@ func (s *Service) GetUniversitiesList(ctx context.Context) ([]models.UniversityR
 			Name: u.Name,
 		})
 	}
+
+	// Сортировка
+	switch sortBy {
+	case "id":
+		SortSlices(result, func(u models.UniversityResponse) int { return u.ID }, order)
+	case "name":
+		SortSlices(result, func(u models.UniversityResponse) string { return u.Name }, order)
+	}
+
 	return result, nil
 }
 

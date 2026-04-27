@@ -2,9 +2,12 @@
 <table id="data-table">
     <thead>
         <tr>
-            <th>ID</th>
-            <th>Название</th>
-            <th>Университет</th>
+            <th><a href="/groups?sort=id&order={{.NextOrderId}}">ID {{if eq .SortBy "id"}}{{if eq .SortOrder
+                    "asc"}}↑{{else}}↓{{end}}{{end}}</a></th>
+            <th><a href="/groups?sort=name&order={{.NextOrderName}}">Название {{if eq .SortBy "name"}}{{if eq .SortOrder
+                    "asc"}}↑{{else}}↓{{end}}{{end}}</a></th>
+            <th><a href="/groups?sort=universityName&order={{.NextOrderUniversity}}">Университет {{if eq .SortBy
+                    "universityName"}}{{if eq .SortOrder "asc"}}↑{{else}}↓{{end}}{{end}}</a></th>
             <th>Действия</th>
         </tr>
     </thead>
@@ -24,6 +27,5 @@
     </tbody>
 </table>
 {{end}}
-
 {{define "header"}}Группы{{end}}
 {{define "title"}}Группы{{end}}

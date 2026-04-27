@@ -7,7 +7,7 @@ import (
 	"app.services/internal/models"
 )
 
-func (s *Service) GetTeachersList(ctx context.Context) ([]models.TeacherResponse, error) {
+func (s *Service) GetTeachersList(ctx context.Context, sortBy, order string) ([]models.TeacherResponse, error) {
 	teachers, err := s.client.GetTeachers(ctx)
 	if err != nil {
 		return nil, fmt.Errorf("fetch teachers: %w", err)
@@ -52,6 +52,19 @@ func (s *Service) GetTeachersList(ctx context.Context) ([]models.TeacherResponse
 			Subjects:        subs,
 		})
 	}
+
+	// Сортировка
+	switch sortBy {
+	case "id":
+		SortSlices(result, func(t models.TeacherResponse) int { return t.ID }, order)
+	case "fullName":
+		SortSlices(result, func(t models.TeacherResponse) string { return t.FullName }, order)
+	case "universityName":
+		SortSlices(result, func(t models.TeacherResponse) string { return t.UniversityName }, order)
+	case "departmentName":
+		SortSlices(result, func(t models.TeacherResponse) string { return t.DepartamentName }, order)
+	}
+
 	return result, nil
 }
 func (s *Service) GetTeacherDetails(ctx context.Context, personID int) (*models.TeacherResponse, error) {

@@ -105,7 +105,7 @@ func (s *Service) GetStudentGPA(ctx context.Context, personID int) (*models.Stud
 		GPA:       gpa,
 	}, nil
 }
-func (s *Service) GetStudentsList(ctx context.Context) ([]models.StudentResponse, error) {
+func (s *Service) GetStudentsList(ctx context.Context, sortBy, order string) ([]models.StudentResponse, error) {
 	students, err := s.client.GetStudents(ctx)
 	if err != nil {
 		return nil, fmt.Errorf("fetch students: %w", err)
@@ -159,5 +159,20 @@ func (s *Service) GetStudentsList(ctx context.Context) ([]models.StudentResponse
 			Subjects:       subjects,
 		})
 	}
+
+	// Сортировка
+	switch sortBy {
+	case "id":
+		SortSlices(result, func(s models.StudentResponse) int { return s.ID }, order)
+	case "fullName":
+		SortSlices(result, func(s models.StudentResponse) string { return s.FullName }, order)
+	case "universityName":
+		SortSlices(result, func(s models.StudentResponse) string { return s.UniversityName }, order)
+	case "groupName":
+		SortSlices(result, func(s models.StudentResponse) string { return s.GroupName }, order)
+	case "addedAt":
+		SortSlices(result, func(s models.StudentResponse) string { return s.AddedAt }, order)
+	}
+
 	return result, nil
 }

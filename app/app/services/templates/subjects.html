@@ -2,8 +2,10 @@
 <table id="data-table">
     <thead>
         <tr>
-            <th>ID</th>
-            <th>Название</th>
+            <th><a href="/subjects?sort=id&order={{.NextOrderId}}">ID {{if eq .SortBy "id"}}{{if eq .SortOrder
+                    "asc"}}↑{{else}}↓{{end}}{{end}}</a></th>
+            <th><a href="/subjects?sort=name&order={{.NextOrderName}}">Название {{if eq .SortBy "name"}}{{if eq
+                    .SortOrder "asc"}}↑{{else}}↓{{end}}{{end}}</a></th>
             <th>Действия</th>
         </tr>
     </thead>
@@ -23,6 +25,5 @@
     </tbody>
 </table>
 {{end}}
-
 {{define "header"}}Предметы{{end}}
 {{define "title"}}Предметы{{end}}

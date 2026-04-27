@@ -8,7 +8,9 @@ import (
 func (h *Handler) GetDepartments(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 
-	resp, err := h.Service.GetDepartamentsList(ctx)
+	sort := r.URL.Query().Get("sort")
+	order := r.URL.Query().Get("order")
+	resp, err := h.Service.GetDepartamentsList(ctx, sort, order)
 	if err != nil {
 		respondError(w, http.StatusInternalServerError, err.Error())
 		return

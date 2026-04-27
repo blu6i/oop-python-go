@@ -2,11 +2,16 @@
 <table id="data-table">
     <thead>
         <tr>
-            <th>ID</th>
-            <th>ФИО</th>
-            <th>Университет</th>
-            <th>Группа</th>
-            <th>Дата добавления</th>
+            <th><a href="/students?sort=id&order={{.NextOrderId}}">ID {{if eq .SortBy "id"}}{{if eq .SortOrder
+                    "asc"}}↑{{else}}↓{{end}}{{end}}</a></th>
+            <th><a href="/students?sort=fullName&order={{.NextOrderFullName}}">ФИО {{if eq .SortBy "fullName"}}{{if eq
+                    .SortOrder "asc"}}↑{{else}}↓{{end}}{{end}}</a></th>
+            <th><a href="/students?sort=universityName&order={{.NextOrderUniversity}}">Университет {{if eq .SortBy
+                    "universityName"}}{{if eq .SortOrder "asc"}}↑{{else}}↓{{end}}{{end}}</a></th>
+            <th><a href="/students?sort=groupName&order={{.NextOrderGroup}}">Группа {{if eq .SortBy "groupName"}}{{if eq
+                    .SortOrder "asc"}}↑{{else}}↓{{end}}{{end}}</a></th>
+            <th><a href="/students?sort=addedAt&order={{.NextOrderAddedAt}}">Дата добавления {{if eq .SortBy
+                    "addedAt"}}{{if eq .SortOrder "asc"}}↑{{else}}↓{{end}}{{end}}</a></th>
             <th>Действия</th>
         </tr>
     </thead>
@@ -33,6 +38,5 @@
     </tbody>
 </table>
 {{end}}
-
 {{define "header"}}Студенты{{end}}
 {{define "title"}}Студенты{{end}}

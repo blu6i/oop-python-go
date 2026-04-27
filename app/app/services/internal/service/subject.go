@@ -6,8 +6,21 @@ import (
 	"app.services/internal/models"
 )
 
-func (s *Service) GetSubjectsList(ctx context.Context) ([]models.PythonSubject, error) {
-	return s.client.GetSubjects(ctx)
+func (s *Service) GetSubjectsList(ctx context.Context, sortBy, order string) ([]models.PythonSubject, error) {
+	subjects, err := s.client.GetSubjects(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	// Сортировка
+	switch sortBy {
+	case "id":
+		SortSlices(subjects, func(s models.PythonSubject) int { return s.ID }, order)
+	case "name":
+		SortSlices(subjects, func(s models.PythonSubject) string { return s.Name }, order)
+	}
+
+	return subjects, nil
 }
 
 func (s *Service) GetSubjectByID(ctx context.Context, id int) (*models.PythonSubject, error) {

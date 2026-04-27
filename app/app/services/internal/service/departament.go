@@ -8,7 +8,7 @@ import (
 )
 
 // GetDepartamentsList возвращает все кафедры с маппингом названия университета
-func (s *Service) GetDepartamentsList(ctx context.Context) ([]models.DepartamentResponse, error) {
+func (s *Service) GetDepartamentsList(ctx context.Context, sortBy, order string) ([]models.DepartamentResponse, error) {
 	depts, err := s.client.GetDepartaments(ctx)
 	if err != nil {
 		return nil, fmt.Errorf("fetch departaments: %w", err)
@@ -37,6 +37,17 @@ func (s *Service) GetDepartamentsList(ctx context.Context) ([]models.Departament
 			UniversityName: uniName,
 		})
 	}
+
+	// Сортировка
+	switch sortBy {
+	case "id":
+		SortSlices(result, func(d models.DepartamentResponse) int { return d.ID }, order)
+	case "name":
+		SortSlices(result, func(d models.DepartamentResponse) string { return d.Name }, order)
+	case "universityName":
+		SortSlices(result, func(d models.DepartamentResponse) string { return d.UniversityName }, order)
+	}
+
 	return result, nil
 }
 

@@ -7,7 +7,9 @@ import (
 
 func (h *Handler) GetStudents(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
-	resp, err := h.Service.GetStudentsList(ctx)
+	sort := r.URL.Query().Get("sort")
+	order := r.URL.Query().Get("order")
+	resp, err := h.Service.GetStudentsList(ctx, sort, order)
 	if err != nil {
 		respondError(w, http.StatusInternalServerError, err.Error())
 		return

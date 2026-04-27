@@ -8,7 +8,7 @@ import (
 	"app.services/internal/models"
 )
 
-func (s *Service) GetProjectsList(ctx context.Context) ([]models.ProjectResponse, error) {
+func (s *Service) GetProjectsList(ctx context.Context, sortBy, order string) ([]models.ProjectResponse, error) {
 	projects, err := s.client.GetProjects(ctx)
 	if err != nil {
 		return nil, fmt.Errorf("fetch projects: %w", err)
@@ -16,7 +16,6 @@ func (s *Service) GetProjectsList(ctx context.Context) ([]models.ProjectResponse
 
 	teachers, err := s.client.GetTeachers(ctx)
 	if err != nil {
-		// Если не удалось получить преподавателей, логируем, но продолжаем (будет Unknown)
 		fmt.Printf("Error fetching teachers for project names: %v\n", err)
 	}
 
@@ -51,6 +50,21 @@ func (s *Service) GetProjectsList(ctx context.Context) ([]models.ProjectResponse
 			Deadline:    dl,
 		})
 	}
+
+	// Сортировка
+	switch sortBy {
+	case "id":
+		SortSlices(result, func(p models.ProjectResponse) int { return p.ID }, order)
+	case "title":
+		SortSlices(result, func(p models.ProjectResponse) string { return p.Title }, order)
+	case "ownerName":
+		SortSlices(result, func(p models.ProjectResponse) string { return p.OwnerName }, order)
+	case "status":
+		SortSlices(result, func(p models.ProjectResponse) string { return p.Status }, order)
+	case "deadline":
+		SortSlices(result, func(p models.ProjectResponse) string { return p.Deadline }, order)
+	}
+
 	return result, nil
 }
 

@@ -2,11 +2,16 @@
 <table id="data-table">
     <thead>
         <tr>
-            <th>ID</th>
-            <th>Название</th>
-            <th>Руководитель</th>
-            <th>Статус</th>
-            <th>Дедлайн</th>
+            <th><a href="/projects?sort=id&order={{.NextOrderId}}">ID {{if eq .SortBy "id"}}{{if eq .SortOrder
+                    "asc"}}↑{{else}}↓{{end}}{{end}}</a></th>
+            <th><a href="/projects?sort=title&order={{.NextOrderTitle}}">Название {{if eq .SortBy "title"}}{{if eq
+                    .SortOrder "asc"}}↑{{else}}↓{{end}}{{end}}</a></th>
+            <th><a href="/projects?sort=ownerName&order={{.NextOrderOwner}}">Руководитель {{if eq .SortBy
+                    "ownerName"}}{{if eq .SortOrder "asc"}}↑{{else}}↓{{end}}{{end}}</a></th>
+            <th><a href="/projects?sort=status&order={{.NextOrderStatus}}">Статус {{if eq .SortBy "status"}}{{if eq
+                    .SortOrder "asc"}}↑{{else}}↓{{end}}{{end}}</a></th>
+            <th><a href="/projects?sort=deadline&order={{.NextOrderDeadline}}">Дедлайн {{if eq .SortBy "deadline"}}{{if
+                    eq .SortOrder "asc"}}↑{{else}}↓{{end}}{{end}}</a></th>
             <th>Действия</th>
         </tr>
     </thead>
@@ -29,6 +34,5 @@
     </tbody>
 </table>
 {{end}}
-
 {{define "header"}}Проекты{{end}}
 {{define "title"}}Проекты{{end}}

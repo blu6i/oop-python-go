@@ -7,7 +7,7 @@ import (
 	"app.services/internal/models"
 )
 
-func (s *Service) GetGroupsList(ctx context.Context) ([]models.GroupResponse, error) {
+func (s *Service) GetGroupsList(ctx context.Context, sortBy, order string) ([]models.GroupResponse, error) {
 	groups, err := s.client.GetGroups(ctx)
 	if err != nil {
 		return nil, fmt.Errorf("fetch groups: %w", err)
@@ -34,6 +34,17 @@ func (s *Service) GetGroupsList(ctx context.Context) ([]models.GroupResponse, er
 			UniversityName: uniName,
 		})
 	}
+
+	// Сортировка
+	switch sortBy {
+	case "id":
+		SortSlices(result, func(g models.GroupResponse) int { return g.ID }, order)
+	case "name":
+		SortSlices(result, func(g models.GroupResponse) string { return g.Name }, order)
+	case "universityName":
+		SortSlices(result, func(g models.GroupResponse) string { return g.UniversityName }, order)
+	}
+
 	return result, nil
 }
 
