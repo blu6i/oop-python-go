@@ -111,8 +111,8 @@ func (s *Service) GetDepartamentDetails(ctx context.Context, id int) (*models.De
 	}, nil
 }
 func (s *Service) CreateDepartament(ctx context.Context, name string, uniID int, uniName string) (*models.PythonDepartament, error) {
-	if name == "" {
-		return nil, fmt.Errorf("department name cannot be empty")
+	if err := s.validateString(name, "Department name"); err != nil {
+		return nil, err
 	}
 
 	// 1. Поиск ID универа

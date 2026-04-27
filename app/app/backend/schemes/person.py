@@ -1,12 +1,14 @@
 from datetime import datetime
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class PersonBase(BaseModel):
-    last_name: str
-    first_name: str
+    last_name: str = Field(..., min_length=1)
+    first_name: str = Field(..., min_length=1)
     middle_name: str | None = None
     university_id: int
+
+    model_config = ConfigDict(str_strip_whitespace=True)
 
 
 class PersonCreate(PersonBase):

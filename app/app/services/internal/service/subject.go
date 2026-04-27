@@ -45,8 +45,8 @@ func (s *Service) GetSubjectByID(ctx context.Context, id int) (*models.PythonSub
 	return nil, nil
 }
 func (s *Service) CreateSubject(ctx context.Context, name string) (*models.PythonSubject, error) {
-	if name == "" {
-		return nil, fmt.Errorf("subject name cannot be empty")
+	if err := s.validateString(name, "Subject name"); err != nil {
+		return nil, err
 	}
 
 	sub, err := s.client.CreateSubject(ctx, models.PythonSubjectInput{Name: name})

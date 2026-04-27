@@ -118,8 +118,8 @@ func (s *Service) GetUniversityStats(ctx context.Context, id int) (*models.Unive
 	}, nil
 }
 func (s *Service) CreateUniversity(ctx context.Context, name string) (*models.PythonUniversity, error) {
-	if name == "" {
-		return nil, fmt.Errorf("university name cannot be empty")
+	if err := s.validateString(name, "University name"); err != nil {
+		return nil, err
 	}
 
 	// 1. Создаем на бэкенде

@@ -133,6 +133,13 @@ func (s *Service) GetTeacherDetails(ctx context.Context, personID int) (*models.
 	}, nil
 }
 func (s *Service) CreateTeacher(ctx context.Context, lastName, firstName, middleName string, uniID int, uniName string, deptID int, deptName string) (*models.PythonTeacher, error) {
+	if err := s.validateString(lastName, "Last name"); err != nil {
+		return nil, err
+	}
+	if err := s.validateString(firstName, "First name"); err != nil {
+		return nil, err
+	}
+
 	// 1. Валидация University
 	if uniID == 0 && uniName != "" {
 		if cached, ok := s.cache.Get("uni_list_id_asc"); ok {

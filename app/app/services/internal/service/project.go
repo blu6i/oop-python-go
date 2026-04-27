@@ -209,6 +209,9 @@ func (s *Service) GetProjectParticipants(ctx context.Context, projectID int) ([]
 	return result, nil
 }
 func (s *Service) CreateProject(ctx context.Context, title, description string, ownerID int, ownerName string, status string, deadline string) (*models.PythonProject, error) {
+	if err := s.validateString(title, "Project title"); err != nil {
+		return nil, err
+	}
 	// 1. Поиск владельца (преподавателя) по имени, если ID не задан
 	if ownerID == 0 && ownerName != "" {
 		teachers, _ := s.client.GetTeachers(ctx)

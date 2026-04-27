@@ -1,8 +1,10 @@
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class SubjectBase(BaseModel):
-    name: str
+    name: str = Field(..., min_length=1)
+
+    model_config = ConfigDict(str_strip_whitespace=True)
 
 
 class SubjectCreate(SubjectBase):

@@ -177,6 +177,13 @@ func (s *Service) GetStudentsList(ctx context.Context, sortBy, order string) ([]
 	return result, nil
 }
 func (s *Service) CreateStudent(ctx context.Context, lastName, firstName, middleName string, uniID int, uniName string, groupID int, groupName string) (*models.PythonStudent, error) {
+	if err := s.validateString(lastName, "Last name"); err != nil {
+		return nil, err
+	}
+	if err := s.validateString(firstName, "First name"); err != nil {
+		return nil, err
+	}
+
 	// 1. Валидация/Поиск University ID
 	if uniID == 0 && uniName != "" {
 		// Пробуем найти по имени в кэше

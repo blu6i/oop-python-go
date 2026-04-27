@@ -1,14 +1,16 @@
 from app.backend.enums import ProjectStatus
 from datetime import date, datetime
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class ProjectBase(BaseModel):
-    title: str
+    title: str = Field(..., min_length=1)
     description: str | None = None
     owner_id: int
     status: ProjectStatus = ProjectStatus.PLANNING
     deadline: date | None = None
+
+    model_config = ConfigDict(str_strip_whitespace=True)
 
 
 class ProjectCreate(ProjectBase):

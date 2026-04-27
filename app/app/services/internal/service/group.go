@@ -103,8 +103,8 @@ func (s *Service) GetGroupDetails(ctx context.Context, id int) (*models.GroupRes
 	}, nil
 }
 func (s *Service) CreateGroup(ctx context.Context, name string, uniID int, uniName string) (*models.PythonStudyGroup, error) {
-	if name == "" {
-		return nil, fmt.Errorf("group name cannot be empty")
+	if err := s.validateString(name, "Group name"); err != nil {
+		return nil, err
 	}
 
 	// 1. Поиск ID универа
