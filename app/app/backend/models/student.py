@@ -17,7 +17,7 @@ class Student(Person):
     __tablename__ = "student"
 
     person_id: Mapped[int] = mapped_column(
-        ForeignKey("person.id"), primary_key=True, nullable=False
+        ForeignKey("person.id", ondelete="CASCADE"), primary_key=True, nullable=False
     )
     group_id: Mapped[int] = mapped_column(
         ForeignKey("study_group.id"), nullable=False

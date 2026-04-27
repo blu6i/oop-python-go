@@ -22,7 +22,7 @@ class Project(PkMixin, Base):
 
     title: Mapped[str] = mapped_column(String(64), nullable=False)
     description: Mapped[str | None] = mapped_column(String(256), nullable=True)
-    owner_id: Mapped[int] = mapped_column(ForeignKey("teacher.person_id"), nullable=False)
+    owner_id: Mapped[int] = mapped_column(ForeignKey("teacher.person_id", ondelete="CASCADE"), nullable=False)
     status: Mapped[ProjectStatus] = mapped_column(
         Enum(
             ProjectStatus,

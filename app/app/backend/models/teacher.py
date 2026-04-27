@@ -16,7 +16,7 @@ class Teacher(Person):
     __tablename__ = "teacher"
 
     person_id: Mapped[int] = mapped_column(
-        ForeignKey("person.id"), primary_key=True, nullable=False
+        ForeignKey("person.id", ondelete="CASCADE"), primary_key=True, nullable=False
     )
     departament_id: Mapped[int] = mapped_column(
         ForeignKey("departament.id"), nullable=False
@@ -26,4 +26,4 @@ class Teacher(Person):
     subjects: Mapped[list["Subject"]] = relationship(
         secondary="teacher_subject", back_populates="teachers"
     )
-    projects: Mapped[list["Project"]] = relationship(back_populates="owner")
+    projects: Mapped[list["Project"]] = relationship(back_populates="owner", passive_deletes=True)

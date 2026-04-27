@@ -120,3 +120,33 @@ func (a *API) CreateProject(ctx context.Context, in models.PythonProjectInput) (
 func (a *API) CreateProjectStudent(ctx context.Context, in models.PythonProjectStudentInput) (*models.PythonProjectStudent, error) {
 	return Create[models.PythonProjectStudent](a.client, ctx, "/associations/project-student/", in)
 }
+
+// --- Delete Methods ---
+
+func (a *API) DeleteUniversity(ctx context.Context, id int) error {
+	return Delete(a.client, ctx, fmt.Sprintf("/universities/%d", id))
+}
+
+func (a *API) DeleteStudent(ctx context.Context, id int) error {
+	return Delete(a.client, ctx, fmt.Sprintf("/students/%d", id))
+}
+
+func (a *API) DeleteTeacher(ctx context.Context, id int) error {
+	return Delete(a.client, ctx, fmt.Sprintf("/teachers/%d", id))
+}
+
+func (a *API) DeleteProject(ctx context.Context, id int) error {
+	return Delete(a.client, ctx, fmt.Sprintf("/projects/%d", id))
+}
+
+func (a *API) DeleteDepartament(ctx context.Context, id int) error {
+	return Delete(a.client, ctx, fmt.Sprintf("/departaments/%d", id))
+}
+
+func (a *API) DeleteGroup(ctx context.Context, id int) error {
+	return Delete(a.client, ctx, fmt.Sprintf("/study-groups/%d", id))
+}
+
+func (a *API) DeleteSubject(ctx context.Context, id int) error {
+	return Delete(a.client, ctx, fmt.Sprintf("/subjects/%d", id))
+}

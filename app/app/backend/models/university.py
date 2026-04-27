@@ -16,4 +16,4 @@ class University(PkMixin, Base):
 
     name: Mapped[str] = mapped_column(String(128), unique=True, nullable=False)
 
-    people: Mapped[list["Person"]] = relationship(back_populates="university")
+    people: Mapped[list["Person"]] = relationship(back_populates="university", passive_deletes=True)

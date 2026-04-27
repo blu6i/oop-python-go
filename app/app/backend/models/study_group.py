@@ -17,7 +17,7 @@ class StudyGroup(PkMixin, Base):
 
     name: Mapped[str] = mapped_column(String(64), nullable=False)
     university_id: Mapped[int] = mapped_column(
-        ForeignKey("university.id"), nullable=False
+        ForeignKey("university.id", ondelete="CASCADE"), nullable=False
     )
 
-    students: Mapped[list["Student"]] = relationship(back_populates="study_group")
+    students: Mapped[list["Student"]] = relationship(back_populates="study_group", passive_deletes=True)

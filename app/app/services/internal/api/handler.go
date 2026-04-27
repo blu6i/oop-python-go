@@ -94,6 +94,15 @@ func (h *Handler) SetupRoutes() *http.ServeMux {
 	mux.HandleFunc("GET /api/projects/{id}/participants", h.GetProjectParticipants)
 	mux.HandleFunc("POST /api/projects/{id}/participants", h.GetProjectParticipants)
 
+	// DELETE routes
+	mux.HandleFunc("DELETE /api/universities/{id}", h.DeleteUniversity)
+	mux.HandleFunc("DELETE /api/students/{id}", h.DeleteStudent)
+	mux.HandleFunc("DELETE /api/teachers/{id}", h.DeleteTeacher)
+	mux.HandleFunc("DELETE /api/projects/{id}", h.DeleteProject)
+	mux.HandleFunc("DELETE /api/departments/{id}", h.DeleteDepartament)
+	mux.HandleFunc("DELETE /api/groups/{id}", h.DeleteGroup)
+	mux.HandleFunc("DELETE /api/subjects/{id}", h.DeleteSubject)
+
 	return mux
 }
 

@@ -19,7 +19,7 @@ class Person(PkMixin, TimestampMixin, Base):
     first_name: Mapped[str] = mapped_column(String(48), nullable=False)
     middle_name: Mapped[str | None] = mapped_column(String(64), nullable=True)
     university_id: Mapped[int] = mapped_column(
-        ForeignKey("university.id"), nullable=False
+        ForeignKey("university.id", ondelete="CASCADE"), nullable=False
     )
 
     university: Mapped["University"] = relationship(back_populates="people")
