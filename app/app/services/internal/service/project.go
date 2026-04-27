@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"strconv"
+	"time"
 
 	"app.services/internal/models"
 )
@@ -207,35 +208,43 @@ func (s *Service) GetProjectParticipants(ctx context.Context, projectID int) ([]
 	}
 	return result, nil
 }
-func (s *Service) CreateProject(ctx context.Context, title, description string, ownerName string, status string, deadline string) (*models.PythonProject, error) {
-	// 1. Поиск владельца (преподавателя) по имени
-	// Преподаватели не кэшируются списками Response, поэтому запрашиваем через клиент
-	teachers, err := s.client.GetTeachers(ctx)
-	if err != nil {
-		return nil, fmt.Errorf("fetch teachers for owner lookup: %w", err)
-	}
-
-	ownerID := 0
-	for _, t := range teachers {
-		fullName := t.LastName + " " + t.FirstName
-		if fullName == ownerName {
-			ownerID = t.ID
-			break
+func (s *Service) CreateProject(ctx context.Context, title, description string, ownerID int, ownerName string, status string, deadline string) (*models.PythonProject, error) {
+	// 1. Поиск владельца (преподавателя) по имени, если ID не задан
+	if ownerID == 0 && ownerName != "" {
+		teachers, _ := s.client.GetTeachers(ctx)
+		for _, t := range teachers {
+			fullName := t.LastName + " " + t.FirstName
+			if fullName == ownerName {
+				ownerID = t.ID
+				break
+			}
 		}
 	}
 
 	if ownerID == 0 {
-		return nil, fmt.Errorf("teacher '%s' not found", ownerName)
+		return nil, fmt.Errorf("owner (teacher) is required")
 	}
 
-	// 2. Создание
+	// 2. Валидация дедлайна
+	var dlPtr *string
+	if deadline != "" {
+		parsedDate, err := time.Parse("2006-01-02", deadline)
+		if err != nil {
+			return nil, fmt.Errorf("invalid deadline format, expected YYYY-MM-DD")
+		}
+
+		// Сравниваем только даты (без времени)
+		today := time.Now().Truncate(24 * time.Hour)
+		if parsedDate.Before(today) {
+			return nil, fmt.Errorf("deadline cannot be in the past")
+		}
+		dlPtr = &deadline
+	}
+
+	// 3. Создание
 	var descPtr *string
 	if description != "" {
 		descPtr = &description
-	}
-	var dlPtr *string
-	if deadline != "" {
-		dlPtr = &deadline
 	}
 
 	project, err := s.client.CreateProject(ctx, models.PythonProjectInput{

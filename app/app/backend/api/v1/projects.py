@@ -28,7 +28,8 @@ async def get_projects(db: Session):
 @router.post('/', response_model=ProjectRead, status_code=status.HTTP_201_CREATED)
 async def create_project(project_in: ProjectCreate, db: Session):
     try:
-        return await crud_project.create(db, obj_in=project_in)
+        obj = await crud_project.create(db, obj_in=project_in)
+        return await crud_project.get(db, obj.id)
     except IntegrityDatabaseError as e:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
     except DatabaseError as e:

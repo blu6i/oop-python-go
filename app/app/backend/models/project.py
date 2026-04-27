@@ -26,7 +26,8 @@ class Project(PkMixin, Base):
     status: Mapped[ProjectStatus] = mapped_column(
         Enum(
             ProjectStatus,
-            values_callable=lambda enum: [e.value for e in enum]
+            values_callable=lambda enum: [e.value for e in enum],
+            native_enum=False
         ),
         nullable=False,
         default=ProjectStatus.PLANNING
@@ -37,6 +38,6 @@ class Project(PkMixin, Base):
         back_populates="project"
     )
     created_at: Mapped[datetime] = mapped_column(
-        nullable=False, server_default=func.now()
+        nullable=False, server_default=func.now(), default=func.now()
     )
     deadline: Mapped[date | None] = mapped_column(nullable=True)

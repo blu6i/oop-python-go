@@ -18,8 +18,8 @@ const ENTITY_CONFIG = {
             { name: 'lastName', label: 'Фамилия', type: 'text', required: true },
             { name: 'firstName', label: 'Имя', type: 'text', required: true },
             { name: 'middleName', label: 'Отчество', type: 'text' },
-            { name: 'universityId', label: 'ID Университета', type: 'number', required: true },
-            { name: 'groupId', label: 'ID Группы', type: 'number', required: true }
+            { name: 'universityId', label: 'Университет', type: 'dynamic_select', ref: 'universities', required: true },
+            { name: 'groupId', label: 'Группа', type: 'dynamic_select', ref: 'groups', dependsOn: 'universityId', required: true }
         ]
     },
     teachers: {
@@ -28,8 +28,8 @@ const ENTITY_CONFIG = {
             { name: 'lastName', label: 'Фамилия', type: 'text', required: true },
             { name: 'firstName', label: 'Имя', type: 'text', required: true },
             { name: 'middleName', label: 'Отчество', type: 'text' },
-            { name: 'universityId', label: 'ID Университета', type: 'number', required: true },
-            { name: 'departmentId', label: 'ID Кафедры', type: 'number', required: true }
+            { name: 'universityId', label: 'Университет', type: 'dynamic_select', ref: 'universities', required: true },
+            { name: 'departmentId', label: 'Кафедра', type: 'dynamic_select', ref: 'departments', dependsOn: 'universityId', required: true }
         ]
     },
     projects: {
@@ -37,23 +37,23 @@ const ENTITY_CONFIG = {
         fields: [
             { name: 'title', label: 'Заголовок', type: 'text', required: true },
             { name: 'description', label: 'Описание', type: 'textarea' },
-            { name: 'status', label: 'Статус', type: 'select', options: ['planning', 'active', 'completed'] },
+            { name: 'status', label: 'Статус', type: 'select', options: ['planning', 'in_progress', 'completed', 'cancelled'] },
             { name: 'deadline', label: 'Дедлайн', type: 'date' },
-            { name: 'owner_id', label: 'ID Руководителя', type: 'number', required: true }
+            { name: 'owner_id', label: 'Руководитель', type: 'dynamic_select', ref: 'teachers', required: true }
         ]
     },
     departments: {
         endpoint: '/departments',
         fields: [
             { name: 'name', label: 'Название кафедры', type: 'text', required: true },
-            { name: 'universityId', label: 'ID Университета', type: 'number', required: true }
+            { name: 'universityId', label: 'Университет', type: 'dynamic_select', ref: 'universities', required: true }
         ]
     },
     groups: {
         endpoint: '/groups',
         fields: [
             { name: 'name', label: 'Название группы', type: 'text', required: true },
-            { name: 'universityId', label: 'ID Университета', type: 'number', required: true }
+            { name: 'universityId', label: 'Университет', type: 'dynamic_select', ref: 'universities', required: true }
         ]
     },
     subjects: {
@@ -204,17 +204,34 @@ function renderDetails(data) {
     });
 }
 
-function renderForm(entity, item = {}) {
-    els.formFields.innerHTML = '';
+state.dataCache = {};
+
+async function fetchRelatedData(entity) {
+    if (state.dataCache[entity]) return state.dataCache[entity];
+    try {
+        const data = await apiCall(`/${entity}`);
+        state.dataCache[entity] = data;
+        return data;
+    } catch (err) {
+        console.error(`Failed to fetch ${entity}:`, err);
+        return [];
+    }
+}
+
+async function renderForm(entity, item = {}) {
+    els.formFields.innerHTML = 'Загрузка...';
     const config = ENTITY_CONFIG[entity];
     if (!config) return;
 
-    config.fields.forEach(f => {
-        const group = document.createElement('div');
-        group.className = 'form-group';
+    const fieldsHtml = await Promise.all(config.fields.map(async f => {
         let inputHtml = '';
-
-        if (f.type === 'select') {
+        if (f.type === 'dynamic_select') {
+            const data = await fetchRelatedData(f.ref);
+            inputHtml = `<select name="${f.name}" data-ref="${f.ref}" ${f.dependsOn ? `data-depends-on="${f.dependsOn}" disabled` : ''}>
+                <option value="">Выберите...</option>
+                ${data.filter(opt => !f.dependsOn).map(opt => `<option value="${opt.id}" ${item[f.name] == opt.id ? 'selected' : ''}>${opt.name || opt.title || opt.fullName}</option>`).join('')}
+            </select>`;
+        } else if (f.type === 'select') {
             inputHtml = `<select name="${f.name}">
                 ${f.options.map(opt => `<option value="${opt}" ${item[f.name] === opt ? 'selected' : ''}>${opt}</option>`).join('')}
             </select>`;
@@ -223,8 +240,34 @@ function renderForm(entity, item = {}) {
         } else {
             inputHtml = `<input type="${f.type}" name="${f.name}" value="${item[f.name] || ''}" ${f.required ? 'required' : ''}>`;
         }
-        group.innerHTML = `<label>${f.label}</label>${inputHtml}`;
-        els.formFields.appendChild(group);
+        return `<div class="form-group"><label>${f.label}</label>${inputHtml}</div>`;
+    }));
+
+    els.formFields.innerHTML = fieldsHtml.join('');
+
+    // Настройка зависимых списков
+    config.fields.forEach(f => {
+        if (f.dependsOn) {
+            const parentSelect = els.formFields.querySelector(`select[name="${f.dependsOn}"]`);
+            const childSelect = els.formFields.querySelector(`select[name="${f.name}"]`);
+
+            const updateChild = () => {
+                const parentId = parentSelect.value;
+                if (!parentId) {
+                    childSelect.innerHTML = '<option value="">Выберите...</option>';
+                    childSelect.disabled = true;
+                    return;
+                }
+                const allData = state.dataCache[f.ref] || [];
+                const filtered = allData.filter(d => d.universityId == parentId);
+                childSelect.innerHTML = '<option value="">Выберите...</option>' +
+                    filtered.map(opt => `<option value="${opt.id}" ${item[f.name] == opt.id ? 'selected' : ''}>${opt.name || opt.fullName}</option>`).join('');
+                childSelect.disabled = false;
+            };
+
+            parentSelect.addEventListener('change', updateChild);
+            if (parentSelect.value) updateChild(); // Если уже выбрано (при редактировании)
+        }
     });
 }
 
@@ -234,8 +277,13 @@ els.form.addEventListener('submit', async (e) => {
     const formData = new FormData(els.form);
     const payload = {};
     formData.forEach((v, k) => {
-        const f = ENTITY_CONFIG[state.currentEntity].fields.find(field => field.name === k);
-        payload[k] = (f && f.type === 'number') ? Number(v) : v;
+        const config = ENTITY_CONFIG[state.currentEntity];
+        const f = config.fields.find(field => field.name === k);
+        if (f && (f.type === 'number' || f.type === 'dynamic_select')) {
+            payload[k] = v ? Number(v) : null;
+        } else {
+            payload[k] = v;
+        }
     });
 
     const method = state.editingId ? 'PATCH' : 'POST';

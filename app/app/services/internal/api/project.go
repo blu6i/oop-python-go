@@ -10,6 +10,7 @@ func (h *Handler) CreateProject(w http.ResponseWriter, r *http.Request) {
 	var input struct {
 		Title       string `json:"title"`
 		Description string `json:"description"`
+		OwnerID     int    `json:"owner_id"`
 		OwnerName   string `json:"ownerName"`
 		Status      string `json:"status"`
 		Deadline    string `json:"deadline"`
@@ -19,7 +20,7 @@ func (h *Handler) CreateProject(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	resp, err := h.Service.CreateProject(r.Context(), input.Title, input.Description, input.OwnerName, input.Status, input.Deadline)
+	resp, err := h.Service.CreateProject(r.Context(), input.Title, input.Description, input.OwnerID, input.OwnerName, input.Status, input.Deadline)
 	if err != nil {
 		respondError(w, http.StatusInternalServerError, err.Error())
 		return

@@ -37,6 +37,7 @@ func (s *Service) GetGroupsList(ctx context.Context, sortBy, order string) ([]mo
 		result = append(result, models.GroupResponse{
 			ID:             g.ID,
 			Name:           g.Name,
+			UniversityID:   g.UniversityID,
 			UniversityName: uniName,
 		})
 	}
@@ -96,6 +97,7 @@ func (s *Service) GetGroupDetails(ctx context.Context, id int) (*models.GroupRes
 	return &models.GroupResponse{
 		ID:             targetGroup.ID,
 		Name:           targetGroup.Name,
+		UniversityID:   targetGroup.UniversityID,
 		UniversityName: uniName,
 		Students:       students,
 	}, nil

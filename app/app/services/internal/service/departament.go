@@ -40,6 +40,7 @@ func (s *Service) GetDepartamentsList(ctx context.Context, sortBy, order string)
 		result = append(result, models.DepartamentResponse{
 			ID:             d.ID,
 			Name:           d.Name,
+			UniversityID:   d.UniversityID,
 			UniversityName: uniName,
 		})
 	}
@@ -104,6 +105,7 @@ func (s *Service) GetDepartamentDetails(ctx context.Context, id int) (*models.De
 	return &models.DepartamentResponse{
 		ID:             targetDept.ID,
 		Name:           targetDept.Name,
+		UniversityID:   targetDept.UniversityID,
 		UniversityName: uniName,
 		Teachers:       teachers,
 	}, nil

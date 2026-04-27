@@ -32,6 +32,7 @@ type UniversityStatsResponse struct {
 type DepartamentResponse struct {
 	ID             int          `json:"id"`
 	Name           string       `json:"name"`
+	UniversityID   int          `json:"universityId"`
 	UniversityName string       `json:"universityName"`
 	Teachers       []NestedItem `json:"teachers"`
 }
@@ -40,6 +41,7 @@ type DepartamentResponse struct {
 type GroupResponse struct {
 	ID             int          `json:"id"`
 	Name           string       `json:"name"`
+	UniversityID   int          `json:"universityId"`
 	UniversityName string       `json:"universityName"`
 	Students       []NestedItem `json:"students"`
 }
