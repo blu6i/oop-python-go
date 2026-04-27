@@ -22,8 +22,8 @@ async def get_student(person_id: int, db: Session):
     return obj
 
 @router.get('/', response_model=list[StudentRead])
-async def get_students(db: Session, skip: int = 0, limit: int = 100):
-    return await crud_student.get_all(db, skip=skip, limit=limit)
+async def get_students(db: Session):
+    return await crud_student.get_all(db)
 
 @router.post('/', response_model=StudentRead, status_code=status.HTTP_201_CREATED)
 async def create_student(student_in: StudentCreate, db: Session):

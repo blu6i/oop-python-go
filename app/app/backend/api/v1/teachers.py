@@ -22,8 +22,8 @@ async def get_teacher(person_id: int, db: Session):
     return obj
 
 @router.get('/', response_model=list[TeacherRead])
-async def get_teachers(db: Session, skip: int = 0, limit: int = 100):
-    return await crud_teacher.get_all(db, skip=skip, limit=limit)
+async def get_teachers(db: Session):
+    return await crud_teacher.get_all(db)
 
 @router.post('/', response_model=TeacherRead, status_code=status.HTTP_201_CREATED)
 async def create_teacher(teacher_in: TeacherCreate, db: Session):

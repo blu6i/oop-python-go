@@ -38,9 +38,9 @@ class CRUDBase(Generic[ModelType, CreateSchemaType, UpdateSchemaType]):
         except SQLAlchemyError as e:
             raise DatabaseError(f"Database error while fetching {self.model.__name__}: {str(e)}")
 
-    async def get_all(self, db: AsyncSession, skip: int = 0, limit: int = 100) -> List[ModelType]:
+    async def get_all(self, db: AsyncSession) -> List[ModelType]:
         try:
-            result = await db.execute(select(self.model).offset(skip).limit(limit))
+            result = await db.execute(select(self.model))
             return list(result.scalars().all())
         except SQLAlchemyError as e:
             raise DatabaseError(f"Database error while fetching {self.model.__name__} list: {str(e)}")
