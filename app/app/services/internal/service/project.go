@@ -47,6 +47,7 @@ func (s *Service) GetProjectsList(ctx context.Context, sortBy, order string) ([]
 			Title:       p.Title,
 			Description: desc,
 			Status:      p.Status,
+			OwnerID:     p.OwnerID,
 			OwnerName:   ownerName,
 			Deadline:    dl,
 		})
@@ -109,6 +110,7 @@ func (s *Service) GetProjectByID(ctx context.Context, id int) (*models.ProjectRe
 		Title:       target.Title,
 		Description: desc,
 		Status:      target.Status,
+		OwnerID:     target.OwnerID,
 		OwnerName:   ownerName,
 		Deadline:    dl,
 	}, nil

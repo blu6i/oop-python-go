@@ -44,10 +44,20 @@ func (s *Service) GetTeachersList(ctx context.Context, sortBy, order string) ([]
 			subs = append(subs, s.Name)
 		}
 
+		mid := ""
+		if t.MiddleName != nil {
+			mid = *t.MiddleName
+		}
+
 		result = append(result, models.TeacherResponse{
 			ID:              t.ID,
+			FirstName:       t.FirstName,
+			LastName:        t.LastName,
+			MiddleName:      mid,
 			FullName:        fullname,
+			UniversityID:    t.UniversityID,
 			UniversityName:  uniName,
+			DepartamentID:   t.DepartamentID,
 			DepartamentName: deptName,
 			Subjects:        subs,
 		})
@@ -123,10 +133,20 @@ func (s *Service) GetTeacherDetails(ctx context.Context, personID int) (*models.
 		subs = append(subs, s.Name)
 	}
 
+	mid := ""
+	if teacher.MiddleName != nil {
+		mid = *teacher.MiddleName
+	}
+
 	return &models.TeacherResponse{
 		ID:              personID,
+		FirstName:       teacher.FirstName,
+		LastName:        teacher.LastName,
+		MiddleName:      mid,
 		FullName:        fullname,
+		UniversityID:    teacher.UniversityID,
 		UniversityName:  uniName,
+		DepartamentID:   teacher.DepartamentID,
 		DepartamentName: deptName,
 		Projects:        projects,
 		Subjects:        subs,

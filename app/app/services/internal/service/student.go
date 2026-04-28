@@ -59,10 +59,20 @@ func (s *Service) GetStudentDetails(ctx context.Context, personID int) (*models.
 		subjects = append(subjects, sub.Name)
 	}
 
+	mid := ""
+	if student.MiddleName != nil {
+		mid = *student.MiddleName
+	}
+
 	return &models.StudentResponse{
 		ID:             personID,
+		FirstName:      student.FirstName,
+		LastName:       student.LastName,
+		MiddleName:     mid,
 		FullName:       fullname,
+		UniversityID:   student.UniversityID,
 		UniversityName: uniName,
+		GroupID:        student.GroupID,
 		GroupName:      groupName,
 		AddedAt:        addedAt,
 		Subjects:       subjects,
@@ -150,10 +160,20 @@ func (s *Service) GetStudentsList(ctx context.Context, sortBy, order string) ([]
 			subjects = append(subjects, sub.Name)
 		}
 
+		mid := ""
+		if st.MiddleName != nil {
+			mid = *st.MiddleName
+		}
+
 		result = append(result, models.StudentResponse{
 			ID:             st.ID,
+			FirstName:      st.FirstName,
+			LastName:       st.LastName,
+			MiddleName:     mid,
 			FullName:       fullname,
+			UniversityID:   st.UniversityID,
 			UniversityName: uniName,
+			GroupID:        st.GroupID,
 			GroupName:      groupName,
 			AddedAt:        addedAt,
 			Subjects:       subjects,

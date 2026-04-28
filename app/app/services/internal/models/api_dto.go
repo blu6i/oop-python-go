@@ -49,8 +49,13 @@ type GroupResponse struct {
 // --- Пользователи ---
 type StudentResponse struct {
 	ID             int      `json:"id"`
+	FirstName      string   `json:"firstName"`
+	LastName       string   `json:"lastName"`
+	MiddleName     string   `json:"middleName"`
 	FullName       string   `json:"fullName"`
+	UniversityID   int      `json:"universityId"`
 	UniversityName string   `json:"universityName"`
+	GroupID        int      `json:"groupId"`
 	GroupName      string   `json:"groupName"`
 	AddedAt        string   `json:"addedAt"`
 	Subjects       []string `json:"subjects"`
@@ -64,8 +69,13 @@ type StudentGPAResponse struct {
 
 type TeacherResponse struct {
 	ID              int          `json:"id"`
+	FirstName       string       `json:"firstName"`
+	LastName        string       `json:"lastName"`
+	MiddleName      string       `json:"middleName"`
 	FullName        string       `json:"fullName"`
+	UniversityID    int          `json:"universityId"`
 	UniversityName  string       `json:"universityName"`
+	DepartamentID   int          `json:"departmentId"`
 	DepartamentName string       `json:"departmentName"`
 	Subjects        []string     `json:"subjects"`
 	Projects        []NestedItem `json:"projects"` // Проекты, которыми руководит
@@ -77,6 +87,7 @@ type ProjectResponse struct {
 	Title       string `json:"title"`
 	Description string `json:"description,omitempty"`
 	Status      string `json:"status"`
+	OwnerID     int    `json:"owner_id"`
 	OwnerName   string `json:"ownerName"`
 	Deadline    string `json:"deadline,omitempty"`
 }

@@ -150,3 +150,33 @@ func (a *API) DeleteGroup(ctx context.Context, id int) error {
 func (a *API) DeleteSubject(ctx context.Context, id int) error {
 	return Delete(a.client, ctx, fmt.Sprintf("/subjects/%d", id))
 }
+
+// --- Update Methods ---
+
+func (a *API) UpdateUniversity(ctx context.Context, id int, in any) (*models.PythonUniversity, error) {
+	return Update[models.PythonUniversity](a.client, ctx, fmt.Sprintf("/universities/%d", id), in)
+}
+
+func (a *API) UpdateStudent(ctx context.Context, id int, in any) (*models.PythonStudent, error) {
+	return Update[models.PythonStudent](a.client, ctx, fmt.Sprintf("/students/%d", id), in)
+}
+
+func (a *API) UpdateTeacher(ctx context.Context, id int, in any) (*models.PythonTeacher, error) {
+	return Update[models.PythonTeacher](a.client, ctx, fmt.Sprintf("/teachers/%d", id), in)
+}
+
+func (a *API) UpdateProject(ctx context.Context, id int, in any) (*models.PythonProject, error) {
+	return Update[models.PythonProject](a.client, ctx, fmt.Sprintf("/projects/%d", id), in)
+}
+
+func (a *API) UpdateDepartament(ctx context.Context, id int, in any) (*models.PythonDepartament, error) {
+	return Update[models.PythonDepartament](a.client, ctx, fmt.Sprintf("/departaments/%d", id), in)
+}
+
+func (a *API) UpdateGroup(ctx context.Context, id int, in any) (*models.PythonStudyGroup, error) {
+	return Update[models.PythonStudyGroup](a.client, ctx, fmt.Sprintf("/study-groups/%d", id), in)
+}
+
+func (a *API) UpdateSubject(ctx context.Context, id int, in any) (*models.PythonSubject, error) {
+	return Update[models.PythonSubject](a.client, ctx, fmt.Sprintf("/subjects/%d", id), in)
+}

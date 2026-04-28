@@ -103,6 +103,15 @@ func (h *Handler) SetupRoutes() *http.ServeMux {
 	mux.HandleFunc("DELETE /api/groups/{id}", h.DeleteGroup)
 	mux.HandleFunc("DELETE /api/subjects/{id}", h.DeleteSubject)
 
+	// PATCH routes
+	mux.HandleFunc("PATCH /api/universities/{id}", h.UpdateUniversity)
+	mux.HandleFunc("PATCH /api/students/{id}", h.UpdateStudent)
+	mux.HandleFunc("PATCH /api/teachers/{id}", h.UpdateTeacher)
+	mux.HandleFunc("PATCH /api/projects/{id}", h.UpdateProject)
+	mux.HandleFunc("PATCH /api/departments/{id}", h.UpdateDepartament)
+	mux.HandleFunc("PATCH /api/groups/{id}", h.UpdateGroup)
+	mux.HandleFunc("PATCH /api/subjects/{id}", h.UpdateSubject)
+
 	return mux
 }
 
