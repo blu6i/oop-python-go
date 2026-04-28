@@ -17,7 +17,7 @@ func (h *Handler) CreateUniversity(w http.ResponseWriter, r *http.Request) {
 
 	resp, err := h.Service.CreateUniversity(r.Context(), input.Name)
 	if err != nil {
-		respondError(w, http.StatusInternalServerError, err.Error())
+		h.respondWithError(w, err)
 		return
 	}
 	respondJSON(w, http.StatusCreated, resp)

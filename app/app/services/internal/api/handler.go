@@ -2,9 +2,11 @@ package api
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
 	"net/http"
 
+	"app.services/internal/client"
 	"app.services/internal/service"
 )
 
@@ -126,4 +128,23 @@ func respondJSON(w http.ResponseWriter, status int, data any) {
 
 func respondError(w http.ResponseWriter, status int, message string) {
 	respondJSON(w, status, map[string]string{"error": message})
+}
+
+func (h *Handler) respondWithError(w http.ResponseWriter, err error) {
+	if err == nil {
+		return
+	}
+
+	var apiErr *client.APIError
+	if errors.As(err, &apiErr) {
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(apiErr.Status)
+		w.Write(apiErr.Body)
+		return
+	}
+
+	status := http.StatusInternalServerError
+	msg := err.Error()
+
+	respondError(w, status, msg)
 }

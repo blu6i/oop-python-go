@@ -10,6 +10,15 @@ import (
 	"time"
 )
 
+type APIError struct {
+	Status int
+	Body   []byte
+}
+
+func (e *APIError) Error() string {
+	return fmt.Sprintf("API error (status %d): %s", e.Status, string(e.Body))
+}
+
 type PythonClient struct {
 	BaseURL    string
 	HTTPClient *http.Client
@@ -104,7 +113,7 @@ func Create[T any](c *PythonClient, ctx context.Context, endpoint string, in any
 
 	if resp.StatusCode != http.StatusCreated && resp.StatusCode != http.StatusOK {
 		bodyErr, _ := io.ReadAll(resp.Body)
-		return nil, fmt.Errorf("failed to create (status %d): %s", resp.StatusCode, string(bodyErr))
+		return nil, &APIError{Status: resp.StatusCode, Body: bodyErr}
 	}
 
 	var result T
@@ -138,7 +147,7 @@ func Update[T any](c *PythonClient, ctx context.Context, endpoint string, in any
 
 	if resp.StatusCode != http.StatusOK {
 		bodyErr, _ := io.ReadAll(resp.Body)
-		return nil, fmt.Errorf("failed to update (status %d): %s", resp.StatusCode, string(bodyErr))
+		return nil, &APIError{Status: resp.StatusCode, Body: bodyErr}
 	}
 
 	var result T
@@ -166,7 +175,7 @@ func Delete(c *PythonClient, ctx context.Context, endpoint string) error {
 
 	if resp.StatusCode != http.StatusNoContent && resp.StatusCode != http.StatusOK {
 		bodyErr, _ := io.ReadAll(resp.Body)
-		return fmt.Errorf("failed to delete (status %d): %s", resp.StatusCode, string(bodyErr))
+		return &APIError{Status: resp.StatusCode, Body: bodyErr}
 	}
 
 	return nil

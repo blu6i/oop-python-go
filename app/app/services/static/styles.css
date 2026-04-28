@@ -198,14 +198,16 @@ tr:hover {
     left: 0;
     width: 100%;
     height: 100%;
-    background: rgba(0,0,0,0.5);
+    background: rgba(0, 0, 0, 0.5);
     display: flex;
     align-items: center;
     justify-content: center;
     z-index: 1000;
 }
 
-.modal.hidden { display: none; }
+.modal.hidden {
+    display: none;
+}
 
 .modal-content {
     background: white;
@@ -246,12 +248,23 @@ tr:hover {
     font-size: 14px;
 }
 
-.form-group input, .form-group select, .form-group textarea {
+.form-group input,
+.form-group select,
+.form-group textarea {
     width: 100%;
     padding: 8px;
     border: 1px solid var(--border-color);
     border-radius: 4px;
     outline: none;
+}
+
+.error-field {
+    border-color: var(--danger) !important;
+    background-color: #fff5f5 !important;
+}
+
+.error-field:focus {
+    box-shadow: 0 0 0 2px rgba(231, 76, 60, 0.2);
 }
 
 .form-actions {
@@ -260,7 +273,9 @@ tr:hover {
     gap: 10px;
 }
 
-.hidden { display: none !important; }
+.hidden {
+    display: none !important;
+}
 
 /* Badges */
 .badge {
@@ -279,9 +294,20 @@ tr:hover {
     font-weight: 500;
 }
 
-.status-tag.active { background: #e8f5e9; color: #2e7d32; }
-.status-tag.planning { background: #fff3e0; color: #ef6c00; }
-.status-tag.completed { background: #f3e5f5; color: #7b1fa2; }
+.status-tag.active {
+    background: #e8f5e9;
+    color: #2e7d32;
+}
+
+.status-tag.planning {
+    background: #fff3e0;
+    color: #ef6c00;
+}
+
+.status-tag.completed {
+    background: #f3e5f5;
+    color: #7b1fa2;
+}
 
 .modal-content.large {
     width: 800px;

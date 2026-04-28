@@ -109,6 +109,49 @@ const els = {
     newParticipantId: document.getElementById('new-participant-id')
 };
 
+const ERROR_TRANSLATIONS = {
+    "Field required": "Поле обязательно для заполнения",
+    "value is not a valid integer": "Значение должно быть целым числом",
+    "already exists": "уже существует",
+    "not found": "не найдено",
+    "is required": "обязательно",
+    "Internal Server Error": "Внутренняя ошибка сервера",
+    "deadline cannot be in the past": "Дедлайн не может быть в прошлом",
+    "missing": "отсутствует",
+    "Invalid JSON": "Некорректный формат данных"
+};
+
+function translateError(input) {
+    let msg = "";
+
+    // Если это массив от FastAPI (Pydantic validation errors)
+    if (Array.isArray(input)) {
+        msg = input.map(err => err.msg).join(", ");
+    } else if (typeof input === 'object' && input !== null) {
+        msg = input.message || JSON.stringify(input);
+    } else {
+        msg = String(input || "");
+    }
+
+    if (!msg || msg === "{}" || msg === "undefined") return "Неизвестная ошибка, повторите попытку еще раз";
+
+    // Поиск совпадений в словаре
+    for (const [eng, rus] of Object.entries(ERROR_TRANSLATIONS)) {
+        if (msg.toLowerCase().includes(eng.toLowerCase())) {
+            if (eng === "already exists") {
+                return "Запись с такими данными уже существует";
+            }
+            return rus;
+        }
+    }
+
+    // Доп. обработки
+    if (msg.includes("field required")) return "Заполните обязательные поля";
+    if (msg.includes("not a valid integer")) return "Значение должно быть числом";
+
+    return msg;
+}
+
 // API Helper
 async function apiCall(endpoint, options = {}) {
     const url = `${API_BASE_URL}/api${endpoint}`;
@@ -125,11 +168,27 @@ async function apiCall(endpoint, options = {}) {
             if (response.status === 204) return null;
             return await response.json();
         } else {
-            const res = await response.json().catch(() => ({}));
-            throw new Error(res.error || `Ошибка ${response.status}`);
+            let errorData;
+            try {
+                errorData = await response.json();
+            } catch (e) {
+                errorData = { error: "Неизвестная ошибка, повторите попытку еще раз" };
+            }
+
+            if (response.status >= 500) {
+                throw new Error("Неизвестная ошибка, повторите попытку еще раз");
+            }
+
+            // Пробрасываем структурированную ошибку
+            const err = new Error(translateError(errorData.error || errorData.detail));
+            err.status = response.status;
+            err.details = errorData.detail; // Здесь могут быть поля (для 422)
+            throw err;
         }
     } catch (err) {
-        console.error(err);
+        if (err.status >= 500) {
+            err.message = "Неизвестная ошибка, повторите попытку еще раз";
+        }
         throw err;
     }
 }
@@ -227,9 +286,9 @@ async function renderForm(entity, item = {}) {
         let inputHtml = '';
         if (f.type === 'dynamic_select') {
             const data = await fetchRelatedData(f.ref);
+            const filteredData = data.filter(opt => !f.dependsOn);
             inputHtml = `<select name="${f.name}" data-ref="${f.ref}" ${f.dependsOn ? `data-depends-on="${f.dependsOn}" disabled` : ''}>
-                <option value="">Выберите...</option>
-                ${data.filter(opt => !f.dependsOn).map(opt => `<option value="${opt.id}" ${item[f.name] == opt.id ? 'selected' : ''}>${opt.name || opt.title || opt.fullName}</option>`).join('')}
+                ${filteredData.length === 0 ? '<option value="">Список пуст</option>' : filteredData.map(opt => `<option value="${opt.id}" ${item[f.name] == opt.id ? 'selected' : ''}>${opt.name || opt.title || opt.fullName}</option>`).join('')}
             </select>`;
         } else if (f.type === 'select') {
             inputHtml = `<select name="${f.name}">
@@ -254,15 +313,19 @@ async function renderForm(entity, item = {}) {
             const updateChild = () => {
                 const parentId = parentSelect.value;
                 if (!parentId) {
-                    childSelect.innerHTML = '<option value="">Выберите...</option>';
+                    childSelect.innerHTML = '<option value="">Список пуст</option>';
                     childSelect.disabled = true;
                     return;
                 }
                 const allData = state.dataCache[f.ref] || [];
                 const filtered = allData.filter(d => d.universityId == parentId);
-                childSelect.innerHTML = '<option value="">Выберите...</option>' +
-                    filtered.map(opt => `<option value="${opt.id}" ${item[f.name] == opt.id ? 'selected' : ''}>${opt.name || opt.fullName}</option>`).join('');
-                childSelect.disabled = false;
+                if (filtered.length === 0) {
+                    childSelect.innerHTML = '<option value="">Список пуст</option>';
+                    childSelect.disabled = true;
+                } else {
+                    childSelect.innerHTML = filtered.map(opt => `<option value="${opt.id}" ${item[f.name] == opt.id ? 'selected' : ''}>${opt.name || opt.fullName}</option>`).join('');
+                    childSelect.disabled = false;
+                }
             };
 
             parentSelect.addEventListener('change', updateChild);
@@ -290,10 +353,28 @@ els.form.addEventListener('submit', async (e) => {
     const endpoint = state.editingId ? `/${state.currentEntity}/${state.editingId}` : `/${state.currentEntity}`;
 
     try {
+        // Очистка предыдущих ошибок
+        els.formFields.querySelectorAll('.error-field').forEach(el => el.classList.remove('error-field'));
+
         await apiCall(endpoint, { method, body: JSON.stringify(payload) });
         location.reload();
     } catch (err) {
-        alert('Ошибка сохранения: ' + err.message);
+        alert(err.message);
+
+        // Подсветка полей
+        if (err.details && Array.isArray(err.details)) {
+            err.details.forEach(detail => {
+                // FastAPI обычно возвращает путь к полю в detail[i].loc
+                // Напр: ["body", "lastName"]
+                const fieldName = detail.loc?.[detail.loc.length - 1];
+                if (fieldName) {
+                    const input = els.form.querySelector(`[name="${fieldName}"]`);
+                    if (input) {
+                        input.classList.add('error-field');
+                    }
+                }
+            });
+        }
     }
 });
 

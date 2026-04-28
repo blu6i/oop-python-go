@@ -29,7 +29,7 @@ func (h *Handler) CreateStudent(w http.ResponseWriter, r *http.Request) {
 
 	resp, err := h.Service.CreateStudent(r.Context(), input.LastName, input.FirstName, input.MiddleName, input.UniversityID, input.UniversityName, input.GroupID, input.GroupName)
 	if err != nil {
-		respondError(w, http.StatusInternalServerError, err.Error())
+		h.respondWithError(w, err)
 		return
 	}
 	respondJSON(w, http.StatusCreated, resp)
