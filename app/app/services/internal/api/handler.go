@@ -6,14 +6,20 @@ import (
 	"fmt"
 	"net/http"
 
+	"html/template"
+	"path/filepath"
+	"strings"
+
 	"app.services/internal/client"
 	"app.services/internal/service"
 )
 
+// Handler содержит зависимости для обработки HTTP-запросов
 type Handler struct {
 	Service *service.Service
 }
 
+// NewHandler создает новый экземпляр Handler
 func NewHandler(svc *service.Service) *Handler {
 	return &Handler{
 		Service: svc,
@@ -118,6 +124,7 @@ func (h *Handler) SetupRoutes() *http.ServeMux {
 }
 
 // Утилитная функция для JSON ответов
+// respondJSON отправляет ответ в формате JSON с указанным статусом
 func respondJSON(w http.ResponseWriter, status int, data any) {
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(status)
@@ -126,10 +133,12 @@ func respondJSON(w http.ResponseWriter, status int, data any) {
 	}
 }
 
+// respondError отправляет сообщение об ошибке в формате JSON
 func respondError(w http.ResponseWriter, status int, message string) {
 	respondJSON(w, status, map[string]string{"error": message})
 }
 
+// respondWithError обрабатывает ошибки API, пробрасывая детализированные ошибки от бэкенда на фронтенд
 func (h *Handler) respondWithError(w http.ResponseWriter, err error) {
 	if err == nil {
 		return
@@ -147,4 +156,52 @@ func (h *Handler) respondWithError(w http.ResponseWriter, err error) {
 	msg := err.Error()
 
 	respondError(w, status, msg)
+}
+
+// renderTemplate рендерит HTML-шаблон с заданными данными, подключая базовый layout и модальные окна
+func (h *Handler) renderTemplate(w http.ResponseWriter, tmplName string, data map[string]any) {
+	w.Header().Set("Cache-Control", "no-store, no-cache, must-revalidate, max-age=0")
+	w.Header().Set("Pragma", "no-cache")
+
+	if data == nil {
+		data = make(map[string]any)
+	}
+
+	basePath := filepath.Join("static", "..", "templates", "layout.html")
+	modalPath := filepath.Join("static", "..", "templates", "modals.html")
+	contentPath := filepath.Join("static", "..", "templates", tmplName)
+
+	tmpl, err := template.ParseFiles(basePath, modalPath, contentPath)
+	if err != nil {
+		http.Error(w, "Template parsing error: "+err.Error(), http.StatusInternalServerError)
+		return
+	}
+
+	err = tmpl.ExecuteTemplate(w, "layout.html", data)
+	if err != nil {
+		http.Error(w, "Template execution error: "+err.Error(), http.StatusInternalServerError)
+	}
+}
+
+// getSortParams извлекает и валидирует параметры сортировки из параметров запроса
+func (h *Handler) getSortParams(r *http.Request) (string, string) {
+	sort := strings.TrimSpace(r.URL.Query().Get("sort"))
+	order := strings.ToLower(strings.TrimSpace(r.URL.Query().Get("order")))
+	if order != "asc" && order != "desc" {
+		order = "asc"
+	}
+	return sort, order
+}
+
+// getNextOrder определяет следующий порядок сортировки для переключения между ASC и DESC
+func getNextOrder(currentSort, currentOrder, colName string) string {
+	if currentSort == colName && currentOrder == "asc" {
+		return "desc"
+	}
+	return "asc"
+}
+
+// IndexPage перенаправляет пользователя на страницу университетов при обращении к корню
+func (h *Handler) IndexPage(w http.ResponseWriter, r *http.Request) {
+	http.Redirect(w, r, "/universities", http.StatusFound)
 }

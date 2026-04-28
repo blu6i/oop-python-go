@@ -6,6 +6,21 @@ import (
 	"strconv"
 )
 
+// UniversitiesPage рендерит HTML-страницу со списком университетов
+func (h *Handler) UniversitiesPage(w http.ResponseWriter, r *http.Request) {
+	sort, order := h.getSortParams(r)
+	unis, _ := h.Service.GetUniversitiesList(r.Context(), sort, order)
+	h.renderTemplate(w, "universities.html", map[string]any{
+		"Entity":        "universities",
+		"Data":          unis,
+		"SortBy":        sort,
+		"SortOrder":     order,
+		"NextOrderId":   getNextOrder(sort, order, "id"),
+		"NextOrderName": getNextOrder(sort, order, "name"),
+	})
+}
+
+// CreateUniversity создает новую запись университета
 func (h *Handler) CreateUniversity(w http.ResponseWriter, r *http.Request) {
 	var input struct {
 		Name string `json:"name"`
@@ -23,6 +38,7 @@ func (h *Handler) CreateUniversity(w http.ResponseWriter, r *http.Request) {
 	respondJSON(w, http.StatusCreated, resp)
 }
 
+// GetUniversities возвращает список всех университетов в формате JSON
 func (h *Handler) GetUniversities(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	sort := r.URL.Query().Get("sort")
@@ -35,6 +51,7 @@ func (h *Handler) GetUniversities(w http.ResponseWriter, r *http.Request) {
 	respondJSON(w, http.StatusOK, resp)
 }
 
+// GetUniversityByID возвращает детальную информацию об университете по ID
 func (h *Handler) GetUniversityByID(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	id, err := strconv.Atoi(r.PathValue("id"))
@@ -55,6 +72,7 @@ func (h *Handler) GetUniversityByID(w http.ResponseWriter, r *http.Request) {
 	respondJSON(w, http.StatusOK, resp)
 }
 
+// GetUniversityStats возвращает статистику университета
 func (h *Handler) GetUniversityStats(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	id, err := strconv.Atoi(r.PathValue("id"))
@@ -69,4 +87,40 @@ func (h *Handler) GetUniversityStats(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	respondJSON(w, http.StatusOK, resp)
+}
+
+// UpdateUniversity выполняет частичное обновление данных университета
+func (h *Handler) UpdateUniversity(w http.ResponseWriter, r *http.Request) {
+	id, err := strconv.Atoi(r.PathValue("id"))
+	if err != nil {
+		respondError(w, http.StatusBadRequest, "Invalid ID")
+		return
+	}
+
+	var input map[string]any
+	if err := json.NewDecoder(r.Body).Decode(&input); err != nil {
+		respondError(w, http.StatusBadRequest, "Invalid JSON")
+		return
+	}
+
+	resp, err := h.Service.UpdateUniversity(r.Context(), id, input)
+	if err != nil {
+		h.respondWithError(w, err)
+		return
+	}
+	respondJSON(w, http.StatusOK, resp)
+}
+
+// DeleteUniversity удаляет запись университета по ID
+func (h *Handler) DeleteUniversity(w http.ResponseWriter, r *http.Request) {
+	id, err := strconv.Atoi(r.PathValue("id"))
+	if err != nil {
+		respondError(w, http.StatusBadRequest, "Invalid ID")
+		return
+	}
+	if err := h.Service.DeleteUniversity(r.Context(), id); err != nil {
+		h.respondWithError(w, err)
+		return
+	}
+	respondJSON(w, http.StatusNoContent, nil)
 }

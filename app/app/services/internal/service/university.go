@@ -9,6 +9,7 @@ import (
 )
 
 // GetUniversityDetails агрегирует информацию об университете, его кафедрах и группах
+// GetUniversityDetails возвращает детальную информацию об университете, включая кафедры и группы
 func (s *Service) GetUniversityDetails(ctx context.Context, id int) (*models.UniversityDetailsResponse, error) {
 	// 1. Получаем сам университет
 	uni, err := s.client.GetUniversity(ctx, id)
@@ -51,6 +52,7 @@ func (s *Service) GetUniversityDetails(ctx context.Context, id int) (*models.Uni
 	}, nil
 }
 
+// GetUniversitiesList возвращает отсортированный список всех университетов
 func (s *Service) GetUniversitiesList(ctx context.Context, sortBy, order string) ([]models.UniversityResponse, error) {
 	cacheKey := fmt.Sprintf("uni_list_%s_%s", sortBy, order)
 	if cached, ok := s.cache.Get(cacheKey); ok {
@@ -82,6 +84,7 @@ func (s *Service) GetUniversitiesList(ctx context.Context, sortBy, order string)
 	return result, nil
 }
 
+// GetUniversityStats возвращает агрегированную статистику по университету
 func (s *Service) GetUniversityStats(ctx context.Context, id int) (*models.UniversityStatsResponse, error) {
 	// 1. Проверяем существование
 	uni, err := s.client.GetUniversity(ctx, id)
@@ -117,6 +120,8 @@ func (s *Service) GetUniversityStats(ctx context.Context, id int) (*models.Unive
 		GroupsCount:   gCount,
 	}, nil
 }
+
+// CreateUniversity создает новую запись об университете
 func (s *Service) CreateUniversity(ctx context.Context, name string) (*models.PythonUniversity, error) {
 	if err := s.validateString(name, "University name"); err != nil {
 		return nil, err
@@ -132,4 +137,23 @@ func (s *Service) CreateUniversity(ctx context.Context, name string) (*models.Py
 	s.cache.Clear()
 
 	return uni, nil
+}
+
+// UpdateUniversity обновляет данные существующего университета
+func (s *Service) UpdateUniversity(ctx context.Context, id int, in any) (*models.PythonUniversity, error) {
+	resp, err := s.client.UpdateUniversity(ctx, id, in)
+	if err != nil {
+		return nil, err
+	}
+	s.cache.Clear()
+	return resp, nil
+}
+
+// DeleteUniversity удаляет запись об университете и очищает кэш
+func (s *Service) DeleteUniversity(ctx context.Context, id int) error {
+	if err := s.client.DeleteUniversity(ctx, id); err != nil {
+		return err
+	}
+	s.cache.Clear()
+	return nil
 }

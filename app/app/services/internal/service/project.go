@@ -9,6 +9,7 @@ import (
 	"app.services/internal/models"
 )
 
+// GetProjectsList возвращает отсортированный список всех проектов
 func (s *Service) GetProjectsList(ctx context.Context, sortBy, order string) ([]models.ProjectResponse, error) {
 	projects, err := s.client.GetProjects(ctx)
 	if err != nil {
@@ -70,6 +71,7 @@ func (s *Service) GetProjectsList(ctx context.Context, sortBy, order string) ([]
 	return result, nil
 }
 
+// GetProjectByID возвращает детальную информацию о проекте по ID
 func (s *Service) GetProjectByID(ctx context.Context, id int) (*models.ProjectResponse, error) {
 	projects, err := s.client.GetProjects(ctx)
 	if err != nil {
@@ -116,6 +118,7 @@ func (s *Service) GetProjectByID(ctx context.Context, id int) (*models.ProjectRe
 	}, nil
 }
 
+// GetProjectStats возвращает расширенную статистику проекта
 func (s *Service) GetProjectStats(ctx context.Context, projectID int) (*models.ProjectStatsResponse, error) {
 	projects, err := s.client.GetProjects(ctx)
 	if err != nil {
@@ -168,6 +171,7 @@ func (s *Service) GetProjectStats(ctx context.Context, projectID int) (*models.P
 	}, nil
 }
 
+// GetProjectParticipants возвращает список участников конкретного проекта
 func (s *Service) GetProjectParticipants(ctx context.Context, projectID int) ([]models.ProjectParticipant, error) {
 	allPS, err := s.client.GetProjectStudents(ctx)
 	if err != nil {
@@ -210,6 +214,8 @@ func (s *Service) GetProjectParticipants(ctx context.Context, projectID int) ([]
 	}
 	return result, nil
 }
+
+// CreateProject создает новый проект с валидацией данных
 func (s *Service) CreateProject(ctx context.Context, title, description string, ownerID int, ownerName string, status string, deadline string) (*models.PythonProject, error) {
 	if err := s.validateString(title, "Project title"); err != nil {
 		return nil, err
@@ -267,6 +273,7 @@ func (s *Service) CreateProject(ctx context.Context, title, description string, 
 	return project, nil
 }
 
+// AddParticipant добавляет студента в список участников проекта
 func (s *Service) AddParticipant(ctx context.Context, projectID int, studentID int) error {
 	_, err := s.client.CreateProjectStudent(ctx, models.PythonProjectStudentInput{
 		ProjectID: projectID,
@@ -274,6 +281,25 @@ func (s *Service) AddParticipant(ctx context.Context, projectID int, studentID i
 	})
 	if err != nil {
 		return fmt.Errorf("failed to add participant: %w", err)
+	}
+	s.cache.Clear()
+	return nil
+}
+
+// UpdateProject обновляет данные существующего проекта
+func (s *Service) UpdateProject(ctx context.Context, id int, in any) (*models.PythonProject, error) {
+	resp, err := s.client.UpdateProject(ctx, id, in)
+	if err != nil {
+		return nil, err
+	}
+	s.cache.Clear()
+	return resp, nil
+}
+
+// DeleteProject удаляет запись о проекте и очищает кэш
+func (s *Service) DeleteProject(ctx context.Context, id int) error {
+	if err := s.client.DeleteProject(ctx, id); err != nil {
+		return err
 	}
 	s.cache.Clear()
 	return nil

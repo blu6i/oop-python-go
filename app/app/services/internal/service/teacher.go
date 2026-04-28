@@ -7,6 +7,7 @@ import (
 	"app.services/internal/models"
 )
 
+// GetTeachersList возвращает отсортированный список всех преподавателей
 func (s *Service) GetTeachersList(ctx context.Context, sortBy, order string) ([]models.TeacherResponse, error) {
 	teachers, err := s.client.GetTeachers(ctx)
 	if err != nil {
@@ -77,6 +78,8 @@ func (s *Service) GetTeachersList(ctx context.Context, sortBy, order string) ([]
 
 	return result, nil
 }
+
+// GetTeacherDetails возвращает детальную информацию о преподавателе по ID, включая проекты и кафедру
 func (s *Service) GetTeacherDetails(ctx context.Context, personID int) (*models.TeacherResponse, error) {
 	teachers, err := s.client.GetTeachers(ctx)
 	if err != nil {
@@ -152,6 +155,8 @@ func (s *Service) GetTeacherDetails(ctx context.Context, personID int) (*models.
 		Subjects:        subs,
 	}, nil
 }
+
+// CreateTeacher создает нового преподавателя с предварительной валидацией данных
 func (s *Service) CreateTeacher(ctx context.Context, lastName, firstName, middleName string, uniID int, uniName string, deptID int, deptName string) (*models.PythonTeacher, error) {
 	if err := s.validateString(lastName, "Last name"); err != nil {
 		return nil, err
@@ -224,4 +229,23 @@ func (s *Service) CreateTeacher(ctx context.Context, lastName, firstName, middle
 
 	s.cache.Clear()
 	return teacher, nil
+}
+
+// UpdateTeacher обновляет данные существующего преподавателя
+func (s *Service) UpdateTeacher(ctx context.Context, id int, in any) (*models.PythonTeacher, error) {
+	resp, err := s.client.UpdateTeacher(ctx, id, in)
+	if err != nil {
+		return nil, err
+	}
+	s.cache.Clear()
+	return resp, nil
+}
+
+// DeleteTeacher удаляет запись о преподавателе и очищает кэш
+func (s *Service) DeleteTeacher(ctx context.Context, id int) error {
+	if err := s.client.DeleteTeacher(ctx, id); err != nil {
+		return err
+	}
+	s.cache.Clear()
+	return nil
 }

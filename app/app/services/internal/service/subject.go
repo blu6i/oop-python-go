@@ -9,6 +9,7 @@ import (
 	"app.services/internal/models"
 )
 
+// GetSubjectsList возвращает отсортированный список всех учебных предметов
 func (s *Service) GetSubjectsList(ctx context.Context, sortBy, order string) ([]models.PythonSubject, error) {
 	cacheKey := fmt.Sprintf("subject_list_%s_%s", sortBy, order)
 	if cached, ok := s.cache.Get(cacheKey); ok {
@@ -32,6 +33,7 @@ func (s *Service) GetSubjectsList(ctx context.Context, sortBy, order string) ([]
 	return subjects, nil
 }
 
+// GetSubjectByID возвращает детальную информацию о предмете по ID
 func (s *Service) GetSubjectByID(ctx context.Context, id int) (*models.PythonSubject, error) {
 	subjects, err := s.client.GetSubjects(ctx)
 	if err != nil {
@@ -44,6 +46,8 @@ func (s *Service) GetSubjectByID(ctx context.Context, id int) (*models.PythonSub
 	}
 	return nil, nil
 }
+
+// CreateSubject создает новую запись об учебном предмете
 func (s *Service) CreateSubject(ctx context.Context, name string) (*models.PythonSubject, error) {
 	if err := s.validateString(name, "Subject name"); err != nil {
 		return nil, err
@@ -56,4 +60,23 @@ func (s *Service) CreateSubject(ctx context.Context, name string) (*models.Pytho
 
 	s.cache.Clear()
 	return sub, nil
+}
+
+// UpdateSubject обновляет данные существующего предмета
+func (s *Service) UpdateSubject(ctx context.Context, id int, in any) (*models.PythonSubject, error) {
+	resp, err := s.client.UpdateSubject(ctx, id, in)
+	if err != nil {
+		return nil, err
+	}
+	s.cache.Clear()
+	return resp, nil
+}
+
+// DeleteSubject удаляет запись о предмете и очищает кэш
+func (s *Service) DeleteSubject(ctx context.Context, id int) error {
+	if err := s.client.DeleteSubject(ctx, id); err != nil {
+		return err
+	}
+	s.cache.Clear()
+	return nil
 }

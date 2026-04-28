@@ -6,6 +6,24 @@ import (
 	"strconv"
 )
 
+// ProjectsPage рендерит HTML-страницу со списком проектов
+func (h *Handler) ProjectsPage(w http.ResponseWriter, r *http.Request) {
+	sort, order := h.getSortParams(r)
+	projs, _ := h.Service.GetProjectsList(r.Context(), sort, order)
+	h.renderTemplate(w, "projects.html", map[string]any{
+		"Entity":            "projects",
+		"Data":              projs,
+		"SortBy":            sort,
+		"SortOrder":         order,
+		"NextOrderId":       getNextOrder(sort, order, "id"),
+		"NextOrderTitle":    getNextOrder(sort, order, "title"),
+		"NextOrderOwner":    getNextOrder(sort, order, "ownerName"),
+		"NextOrderStatus":   getNextOrder(sort, order, "status"),
+		"NextOrderDeadline": getNextOrder(sort, order, "deadline"),
+	})
+}
+
+// CreateProject создает новую запись проекта
 func (h *Handler) CreateProject(w http.ResponseWriter, r *http.Request) {
 	var input struct {
 		Title       string `json:"title"`
@@ -22,12 +40,13 @@ func (h *Handler) CreateProject(w http.ResponseWriter, r *http.Request) {
 
 	resp, err := h.Service.CreateProject(r.Context(), input.Title, input.Description, input.OwnerID, input.OwnerName, input.Status, input.Deadline)
 	if err != nil {
-		respondError(w, http.StatusInternalServerError, err.Error())
+		h.respondWithError(w, err)
 		return
 	}
 	respondJSON(w, http.StatusCreated, resp)
 }
 
+// GetProjectParticipants возвращает список участников проекта или добавляет нового
 func (h *Handler) GetProjectParticipants(w http.ResponseWriter, r *http.Request) {
 	id, _ := strconv.Atoi(r.PathValue("id"))
 	if r.Method == http.MethodPost {
@@ -37,7 +56,7 @@ func (h *Handler) GetProjectParticipants(w http.ResponseWriter, r *http.Request)
 		json.NewDecoder(r.Body).Decode(&input)
 		err := h.Service.AddParticipant(r.Context(), id, input.StudentID)
 		if err != nil {
-			respondError(w, http.StatusInternalServerError, err.Error())
+			h.respondWithError(w, err)
 			return
 		}
 		respondJSON(w, http.StatusOK, map[string]string{"status": "ok"})
@@ -52,6 +71,7 @@ func (h *Handler) GetProjectParticipants(w http.ResponseWriter, r *http.Request)
 	respondJSON(w, http.StatusOK, resp)
 }
 
+// GetProjects возвращает список всех проектов в формате JSON
 func (h *Handler) GetProjects(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	sort := r.URL.Query().Get("sort")
@@ -63,6 +83,8 @@ func (h *Handler) GetProjects(w http.ResponseWriter, r *http.Request) {
 	}
 	respondJSON(w, http.StatusOK, resp)
 }
+
+// GetProjectStats возвращает статистику проекта
 func (h *Handler) GetProjectStats(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	id, err := strconv.Atoi(r.PathValue("id"))
@@ -83,6 +105,7 @@ func (h *Handler) GetProjectStats(w http.ResponseWriter, r *http.Request) {
 	respondJSON(w, http.StatusOK, resp)
 }
 
+// GetProjectByID возвращает детальную информацию о проекте по ID
 func (h *Handler) GetProjectByID(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	id, err := strconv.Atoi(r.PathValue("id"))
@@ -101,4 +124,40 @@ func (h *Handler) GetProjectByID(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	respondJSON(w, http.StatusOK, resp)
+}
+
+// UpdateProject выполняет частичное обновление данных проекта
+func (h *Handler) UpdateProject(w http.ResponseWriter, r *http.Request) {
+	id, err := strconv.Atoi(r.PathValue("id"))
+	if err != nil {
+		respondError(w, http.StatusBadRequest, "Invalid ID")
+		return
+	}
+
+	var input map[string]any
+	if err := json.NewDecoder(r.Body).Decode(&input); err != nil {
+		respondError(w, http.StatusBadRequest, "Invalid JSON")
+		return
+	}
+
+	resp, err := h.Service.UpdateProject(r.Context(), id, input)
+	if err != nil {
+		h.respondWithError(w, err)
+		return
+	}
+	respondJSON(w, http.StatusOK, resp)
+}
+
+// DeleteProject удаляет запись проекта по ID
+func (h *Handler) DeleteProject(w http.ResponseWriter, r *http.Request) {
+	id, err := strconv.Atoi(r.PathValue("id"))
+	if err != nil {
+		respondError(w, http.StatusBadRequest, "Invalid ID")
+		return
+	}
+	if err := h.Service.DeleteProject(r.Context(), id); err != nil {
+		h.respondWithError(w, err)
+		return
+	}
+	respondJSON(w, http.StatusNoContent, nil)
 }

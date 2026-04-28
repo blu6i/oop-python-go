@@ -8,6 +8,7 @@ import (
 	"app.services/internal/models"
 )
 
+// GetGroupsList возвращает список всех учебных групп с названиями университетов и возможностью сортировки
 func (s *Service) GetGroupsList(ctx context.Context, sortBy, order string) ([]models.GroupResponse, error) {
 	cacheKey := fmt.Sprintf("group_list_%s_%s", sortBy, order)
 	if cached, ok := s.cache.Get(cacheKey); ok {
@@ -56,6 +57,7 @@ func (s *Service) GetGroupsList(ctx context.Context, sortBy, order string) ([]mo
 	return result, nil
 }
 
+// GetGroupDetails возвращает детальную информацию об учебной группе, включая список состоящих в ней студентов
 func (s *Service) GetGroupDetails(ctx context.Context, id int) (*models.GroupResponse, error) {
 	// 1. Все группы (ищем нужную)
 	groups, err := s.client.GetGroups(ctx)
@@ -102,6 +104,8 @@ func (s *Service) GetGroupDetails(ctx context.Context, id int) (*models.GroupRes
 		Students:       students,
 	}, nil
 }
+
+// CreateGroup создает новую учебную группу в указанном университете
 func (s *Service) CreateGroup(ctx context.Context, name string, uniID int, uniName string) (*models.PythonStudyGroup, error) {
 	if err := s.validateString(name, "Group name"); err != nil {
 		return nil, err
@@ -143,4 +147,23 @@ func (s *Service) CreateGroup(ctx context.Context, name string, uniID int, uniNa
 
 	s.cache.Clear()
 	return group, nil
+}
+
+// UpdateGroup обновляет данные существующей учебной группы
+func (s *Service) UpdateGroup(ctx context.Context, id int, in any) (*models.PythonStudyGroup, error) {
+	resp, err := s.client.UpdateGroup(ctx, id, in)
+	if err != nil {
+		return nil, err
+	}
+	s.cache.Clear()
+	return resp, nil
+}
+
+// DeleteGroup удаляет запись об учебной группе и очищает кэш
+func (s *Service) DeleteGroup(ctx context.Context, id int) error {
+	if err := s.client.DeleteGroup(ctx, id); err != nil {
+		return err
+	}
+	s.cache.Clear()
+	return nil
 }

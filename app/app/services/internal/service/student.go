@@ -9,6 +9,7 @@ import (
 )
 
 // GetStudentDetails собирает полную DTO для пользователя, комбинируя Persons, Students, Groups, Universities
+// GetStudentDetails собирает полную информацию о студенте, объединяя данные из разных сущностей
 func (s *Service) GetStudentDetails(ctx context.Context, personID int) (*models.StudentResponse, error) {
 	// 1. Получаем список студентов (вместе с данными о человеке)
 	students, err := s.client.GetStudents(ctx)
@@ -80,6 +81,7 @@ func (s *Service) GetStudentDetails(ctx context.Context, personID int) (*models.
 }
 
 // GetStudentGPA вычисляет средний балл студента на основе оценок в проектах
+// GetStudentGPA вычисляет средний балл студента на основе его оценок в проектах
 func (s *Service) GetStudentGPA(ctx context.Context, personID int) (*models.StudentGPAResponse, error) {
 	// 1. Получаем данные студента (имя)
 	st, err := s.GetStudentDetails(ctx, personID)
@@ -196,6 +198,8 @@ func (s *Service) GetStudentsList(ctx context.Context, sortBy, order string) ([]
 
 	return result, nil
 }
+
+// CreateStudent создает нового студента с предварительной валидацией данных
 func (s *Service) CreateStudent(ctx context.Context, lastName, firstName, middleName string, uniID int, uniName string, groupID int, groupName string) (*models.PythonStudent, error) {
 	if err := s.validateString(lastName, "Last name"); err != nil {
 		return nil, err
@@ -272,4 +276,23 @@ func (s *Service) CreateStudent(ctx context.Context, lastName, firstName, middle
 
 	s.cache.Clear()
 	return student, nil
+}
+
+// UpdateStudent обновляет данные существующего студента
+func (s *Service) UpdateStudent(ctx context.Context, id int, in any) (*models.PythonStudent, error) {
+	resp, err := s.client.UpdateStudent(ctx, id, in)
+	if err != nil {
+		return nil, err
+	}
+	s.cache.Clear()
+	return resp, nil
+}
+
+// DeleteStudent удаляет запись о студенте и очищает кэш
+func (s *Service) DeleteStudent(ctx context.Context, id int) error {
+	if err := s.client.DeleteStudent(ctx, id); err != nil {
+		return err
+	}
+	s.cache.Clear()
+	return nil
 }

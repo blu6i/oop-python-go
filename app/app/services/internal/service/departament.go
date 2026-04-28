@@ -9,6 +9,7 @@ import (
 )
 
 // GetDepartamentsList возвращает все кафедры с маппингом названия университета
+// GetDepartamentsList возвращает список всех кафедр с названиями университетов и возможностью сортировки
 func (s *Service) GetDepartamentsList(ctx context.Context, sortBy, order string) ([]models.DepartamentResponse, error) {
 	cacheKey := fmt.Sprintf("dept_list_%s_%s", sortBy, order)
 	if cached, ok := s.cache.Get(cacheKey); ok {
@@ -60,6 +61,7 @@ func (s *Service) GetDepartamentsList(ctx context.Context, sortBy, order string)
 }
 
 // GetDepartamentDetails собирает полную DTO: саму кафедру, название универа и список преподов (teachers)
+// GetDepartamentDetails возвращает детальную информацию о кафедре, включая список сотрудников (преподавателей)
 func (s *Service) GetDepartamentDetails(ctx context.Context, id int) (*models.DepartamentResponse, error) {
 	// 1. Все кафедры (ищем нужную)
 	depts, err := s.client.GetDepartaments(ctx)
@@ -110,6 +112,8 @@ func (s *Service) GetDepartamentDetails(ctx context.Context, id int) (*models.De
 		Teachers:       teachers,
 	}, nil
 }
+
+// CreateDepartament создает новую кафедру в указанном университете
 func (s *Service) CreateDepartament(ctx context.Context, name string, uniID int, uniName string) (*models.PythonDepartament, error) {
 	if err := s.validateString(name, "Department name"); err != nil {
 		return nil, err
@@ -151,4 +155,23 @@ func (s *Service) CreateDepartament(ctx context.Context, name string, uniID int,
 
 	s.cache.Clear()
 	return dept, nil
+}
+
+// UpdateDepartament обновляет данные существующей кафедры
+func (s *Service) UpdateDepartament(ctx context.Context, id int, in any) (*models.PythonDepartament, error) {
+	resp, err := s.client.UpdateDepartament(ctx, id, in)
+	if err != nil {
+		return nil, err
+	}
+	s.cache.Clear()
+	return resp, nil
+}
+
+// DeleteDepartament удаляет запись о кафедре и очищает кэш
+func (s *Service) DeleteDepartament(ctx context.Context, id int) error {
+	if err := s.client.DeleteDepartament(ctx, id); err != nil {
+		return err
+	}
+	s.cache.Clear()
+	return nil
 }
