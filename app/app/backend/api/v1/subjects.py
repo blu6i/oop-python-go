@@ -18,7 +18,7 @@ router = APIRouter(
 async def get_subject(id: int, db: Session):
     obj = await crud_subject.get(db, id)
     if not obj:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Subject not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Предмет не найден")
     return obj
 
 @router.get('/', response_model=list[SubjectRead])
@@ -38,7 +38,7 @@ async def create_subject(subject_in: SubjectCreate, db: Session):
 async def update_subject(id: int, subject_in: SubjectUpdate, db: Session):
     obj = await crud_subject.get(db, id)
     if not obj:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Subject not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Предмет не найден")
     try:
         return await crud_subject.update(db, db_obj=obj, obj_in=subject_in)
     except IntegrityDatabaseError as e:

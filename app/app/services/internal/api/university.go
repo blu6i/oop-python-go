@@ -9,10 +9,13 @@ import (
 // UniversitiesPage рендерит HTML-страницу со списком университетов
 func (h *Handler) UniversitiesPage(w http.ResponseWriter, r *http.Request) {
 	sort, order := h.getSortParams(r)
-	unis, _ := h.Service.GetUniversitiesList(r.Context(), sort, order)
+	search := r.URL.Query().Get("search")
+
+	unis, _ := h.Service.GetUniversitiesList(r.Context(), sort, order, search)
 	h.renderTemplate(w, "universities.html", map[string]any{
 		"Entity":        "universities",
 		"Data":          unis,
+		"Search":        search,
 		"SortBy":        sort,
 		"SortOrder":     order,
 		"NextOrderId":   getNextOrder(sort, order, "id"),
@@ -43,7 +46,9 @@ func (h *Handler) GetUniversities(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	sort := r.URL.Query().Get("sort")
 	order := r.URL.Query().Get("order")
-	resp, err := h.Service.GetUniversitiesList(ctx, sort, order)
+	search := r.URL.Query().Get("search")
+
+	resp, err := h.Service.GetUniversitiesList(ctx, sort, order, search)
 	if err != nil {
 		respondError(w, http.StatusInternalServerError, err.Error())
 		return

@@ -18,7 +18,7 @@ router = APIRouter(
 async def get_study_group(id: int, db: Session):
     obj = await crud_study_group.get(db, id)
     if not obj:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="StudyGroup not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Учебная группа не найдена")
     return obj
 
 @router.get('/', response_model=list[StudyGroupRead])
@@ -38,7 +38,7 @@ async def create_study_group(group_in: StudyGroupCreate, db: Session):
 async def update_study_group(id: int, group_in: StudyGroupUpdate, db: Session):
     obj = await crud_study_group.get(db, id)
     if not obj:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="StudyGroup not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Учебная группа не найдена")
     try:
         return await crud_study_group.update(db, db_obj=obj, obj_in=group_in)
     except IntegrityDatabaseError as e:

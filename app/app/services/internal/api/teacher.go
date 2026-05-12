@@ -9,11 +9,39 @@ import (
 // TeachersPage рендерит HTML-страницу со списком преподавателей
 func (h *Handler) TeachersPage(w http.ResponseWriter, r *http.Request) {
 	sort, order := h.getSortParams(r)
-	teachers, _ := h.Service.GetTeachersList(r.Context(), sort, order)
+	uID, _ := strconv.Atoi(r.URL.Query().Get("universityId"))
+	dID, _ := strconv.Atoi(r.URL.Query().Get("departmentId"))
+	search := r.URL.Query().Get("search")
+
+	teachers, _ := h.Service.GetTeachersList(r.Context(), sort, order, uID, dID, search)
+	unis, _ := h.Service.GetUniversitiesList(r.Context(), "name", "asc", "")
+	depts, _ := h.Service.GetDepartamentsList(r.Context(), "name", "asc", uID, "") // For filter dropdown
+
+	// Логика сброса: если выбранная кафедра не принадлежит выбранному университету
+	if uID > 0 && dID > 0 {
+		found := false
+		for _, d := range depts {
+			if d.ID == dID {
+				found = true
+				break
+			}
+		}
+		if !found {
+			dID = 0
+			// Перезапрашиваем список преподавателей без неверного фильтра кафедры
+			teachers, _ = h.Service.GetTeachersList(r.Context(), sort, order, uID, dID, search)
+		}
+	}
+
 	h.renderTemplate(w, "teachers.html", map[string]any{
-		"Entity":              "teachers",
-		"Data":                teachers,
-		"SortBy":              sort,
+		"Entity":       "teachers",
+		"Data":         teachers,
+		"Universities": unis,
+		"Departments":  depts,
+		"SelectedUni":  uID,
+		"SelectedDept": dID,
+		"Search":       search,
+		"SortBy":       sort,
 		"SortOrder":           order,
 		"NextOrderId":         getNextOrder(sort, order, "id"),
 		"NextOrderFullName":   getNextOrder(sort, order, "fullName"),
@@ -51,7 +79,11 @@ func (h *Handler) GetTeachers(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	sort := r.URL.Query().Get("sort")
 	order := r.URL.Query().Get("order")
-	resp, err := h.Service.GetTeachersList(ctx, sort, order)
+	uID, _ := strconv.Atoi(r.URL.Query().Get("universityId"))
+	dID, _ := strconv.Atoi(r.URL.Query().Get("departmentId"))
+	search := r.URL.Query().Get("search")
+
+	resp, err := h.Service.GetTeachersList(ctx, sort, order, uID, dID, search)
 	if err != nil {
 		respondError(w, http.StatusInternalServerError, err.Error())
 		return

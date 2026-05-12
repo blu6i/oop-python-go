@@ -96,7 +96,7 @@ type ProjectParticipant struct {
 	StudentID int    `json:"studentId"`
 	FullName  string `json:"fullName"`
 	GroupName string `json:"groupName"`
-	Grade     string `json:"grade"` // Оценка, если выставлена (e.g., "A", "B")
+	Grade     string `json:"grade"`
 }
 
 type ProjectStatsResponse struct {

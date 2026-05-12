@@ -3,6 +3,7 @@ package service
 import (
 	"context"
 	"fmt"
+	"strings"
 	"time"
 
 	"app.services/internal/models"
@@ -14,7 +15,7 @@ func (s *Service) GetUniversityDetails(ctx context.Context, id int) (*models.Uni
 	// 1. Получаем сам университет
 	uni, err := s.client.GetUniversity(ctx, id)
 	if err != nil {
-		return nil, fmt.Errorf("failed to fetch university: %w", err)
+		return nil, fmt.Errorf("не удалось получить данные университета: %w", err)
 	}
 	if uni == nil { // Not found
 		return nil, nil
@@ -23,7 +24,7 @@ func (s *Service) GetUniversityDetails(ctx context.Context, id int) (*models.Uni
 	// 2. Получаем все кафедры и фильтруем в памяти
 	allDepts, err := s.client.GetDepartaments(ctx)
 	if err != nil {
-		return nil, fmt.Errorf("failed to fetch departaments: %w", err)
+		return nil, fmt.Errorf("не удалось получить список кафедр: %w", err)
 	}
 	var depts []models.NestedItem
 	for _, d := range allDepts {
@@ -35,7 +36,7 @@ func (s *Service) GetUniversityDetails(ctx context.Context, id int) (*models.Uni
 	// 3. Получаем все группы и фильтруем
 	allGroups, err := s.client.GetGroups(ctx)
 	if err != nil {
-		return nil, fmt.Errorf("failed to fetch groups: %w", err)
+		return nil, fmt.Errorf("не удалось получить список групп: %w", err)
 	}
 	var groups []models.NestedItem
 	for _, g := range allGroups {
@@ -52,8 +53,8 @@ func (s *Service) GetUniversityDetails(ctx context.Context, id int) (*models.Uni
 	}, nil
 }
 
-// GetUniversitiesList возвращает отсортированный список всех университетов
-func (s *Service) GetUniversitiesList(ctx context.Context, sortBy, order string) ([]models.UniversityResponse, error) {
+// GetUniversitiesList возвращает отсортированный список всех университетов с поддержкой поиска
+func (s *Service) GetUniversitiesList(ctx context.Context, sortBy, order string, search string) ([]models.UniversityResponse, error) {
 	cacheKey := fmt.Sprintf("uni_list_%s_%s", sortBy, order)
 	if cached, ok := s.cache.Get(cacheKey); ok {
 		return cached.([]models.UniversityResponse), nil
@@ -61,11 +62,17 @@ func (s *Service) GetUniversitiesList(ctx context.Context, sortBy, order string)
 
 	unis, err := s.client.GetUniversities(ctx)
 	if err != nil {
-		return nil, fmt.Errorf("failed to fetch universities: %w", err)
+		return nil, fmt.Errorf("не удалось получить список университетов: %w", err)
 	}
 
 	var result []models.UniversityResponse
 	for _, u := range unis {
+		if search != "" {
+			search = strings.ToLower(search)
+			if !strings.Contains(strings.ToLower(u.Name), search) {
+				continue
+			}
+		}
 		result = append(result, models.UniversityResponse{
 			ID:   u.ID,
 			Name: u.Name,
@@ -89,7 +96,7 @@ func (s *Service) GetUniversityStats(ctx context.Context, id int) (*models.Unive
 	// 1. Проверяем существование
 	uni, err := s.client.GetUniversity(ctx, id)
 	if err != nil || uni == nil {
-		return nil, fmt.Errorf("university not found")
+		return nil, fmt.Errorf("университет не найден")
 	}
 
 	// 2. Считаем статистику
@@ -130,7 +137,7 @@ func (s *Service) CreateUniversity(ctx context.Context, name string) (*models.Py
 	// 1. Создаем на бэкенде
 	uni, err := s.client.CreateUniversity(ctx, models.PythonUniversityInput{Name: name})
 	if err != nil {
-		return nil, fmt.Errorf("failed to create university: %w", err)
+		return nil, fmt.Errorf("не удалось создать университет: %w", err)
 	}
 
 	// 2. Инвалидируем кэш списков университетов

@@ -9,10 +9,39 @@ import (
 // StudentsPage рендерит HTML-страницу со списком студентов
 func (h *Handler) StudentsPage(w http.ResponseWriter, r *http.Request) {
 	sort, order := h.getSortParams(r)
-	students, _ := h.Service.GetStudentsList(r.Context(), sort, order)
+	uID, _ := strconv.Atoi(r.URL.Query().Get("universityId"))
+	gID, _ := strconv.Atoi(r.URL.Query().Get("groupId"))
+	search := r.URL.Query().Get("search")
+
+	students, _ := h.Service.GetStudentsList(r.Context(), sort, order, uID, gID, search)
+
+	unis, _ := h.Service.GetUniversitiesList(r.Context(), "name", "asc", "")
+	groups, _ := h.Service.GetGroupsList(r.Context(), "name", "asc", uID, "") // For filter dropdown
+
+	// Логика сброса: если выбранная группа не принадлежит выбранному университету
+	if uID > 0 && gID > 0 {
+		found := false
+		for _, g := range groups {
+			if g.ID == gID {
+				found = true
+				break
+			}
+		}
+		if !found {
+			gID = 0
+			// Перезапрашиваем список студентов без неверного фильтра группы
+			students, _ = h.Service.GetStudentsList(r.Context(), sort, order, uID, gID, search)
+		}
+	}
+
 	h.renderTemplate(w, "students.html", map[string]any{
 		"Entity":              "students",
 		"Data":                students,
+		"Universities":        unis,
+		"Groups":              groups,
+		"SelectedUni":         uID,
+		"SelectedGroup":       gID,
+		"Search":              search,
 		"SortBy":              sort,
 		"SortOrder":           order,
 		"NextOrderId":         getNextOrder(sort, order, "id"),
@@ -53,7 +82,11 @@ func (h *Handler) GetStudents(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	sort := r.URL.Query().Get("sort")
 	order := r.URL.Query().Get("order")
-	resp, err := h.Service.GetStudentsList(ctx, sort, order)
+	uID, _ := strconv.Atoi(r.URL.Query().Get("universityId"))
+	gID, _ := strconv.Atoi(r.URL.Query().Get("groupId"))
+	search := r.URL.Query().Get("search")
+
+	resp, err := h.Service.GetStudentsList(ctx, sort, order, uID, gID, search)
 	if err != nil {
 		respondError(w, http.StatusInternalServerError, err.Error())
 		return

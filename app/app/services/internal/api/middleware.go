@@ -6,7 +6,6 @@ import "net/http"
 func CORSMiddleware(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		// Разрешаем запросы с любых доменов (для разработки)
-		// В проде здесь должен быть ваш домен: "https://my-frontend.com"
 		w.Header().Set("Access-Control-Allow-Origin", "*")
 
 		// Разрешаем основные методы
@@ -21,7 +20,7 @@ func CORSMiddleware(next http.Handler) http.Handler {
 			return
 		}
 
-		// Передаём управление дальше реальному хендлеру (например, Mux'у)
+		// Передаём управление дальше реальному хендлеру
 		next.ServeHTTP(w, r)
 	})
 }

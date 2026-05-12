@@ -4,21 +4,22 @@ import (
 	"context"
 	"fmt"
 	"strconv"
+	"strings"
 	"time"
 
 	"app.services/internal/models"
 )
 
-// GetProjectsList возвращает отсортированный список всех проектов
-func (s *Service) GetProjectsList(ctx context.Context, sortBy, order string) ([]models.ProjectResponse, error) {
+// GetProjectsList возвращает отсортированный список всех проектов с поддержкой фильтрации и поиска
+func (s *Service) GetProjectsList(ctx context.Context, sortBy, order string, status string, ownerID int, search string) ([]models.ProjectResponse, error) {
 	projects, err := s.client.GetProjects(ctx)
 	if err != nil {
-		return nil, fmt.Errorf("fetch projects: %w", err)
+		return nil, fmt.Errorf("не удалось получить список проектов: %w", err)
 	}
 
 	teachers, err := s.client.GetTeachers(ctx)
 	if err != nil {
-		fmt.Printf("Error fetching teachers for project names: %v\n", err)
+		fmt.Printf("Ошибка получения списка преподавателей: %v\n", err)
 	}
 
 	teacherMap := make(map[int]string)
@@ -41,6 +42,20 @@ func (s *Service) GetProjectsList(ctx context.Context, sortBy, order string) ([]
 		dl := ""
 		if p.Deadline != nil {
 			dl = *p.Deadline
+		}
+
+		// Фильтрация
+		if status != "" && p.Status != status {
+			continue
+		}
+		if ownerID > 0 && p.OwnerID != ownerID {
+			continue
+		}
+		if search != "" {
+			search = strings.ToLower(search)
+			if !strings.Contains(strings.ToLower(p.Title), search) {
+				continue
+			}
 		}
 
 		result = append(result, models.ProjectResponse{
@@ -233,7 +248,7 @@ func (s *Service) CreateProject(ctx context.Context, title, description string, 
 	}
 
 	if ownerID == 0 {
-		return nil, fmt.Errorf("owner (teacher) is required")
+		return nil, fmt.Errorf("руководитель (преподаватель) обязателен")
 	}
 
 	// 2. Валидация дедлайна
@@ -241,13 +256,13 @@ func (s *Service) CreateProject(ctx context.Context, title, description string, 
 	if deadline != "" {
 		parsedDate, err := time.Parse("2006-01-02", deadline)
 		if err != nil {
-			return nil, fmt.Errorf("invalid deadline format, expected YYYY-MM-DD")
+			return nil, fmt.Errorf("неверный формат дедлайна, ожидается ГГГГ-ММ-ДД")
 		}
 
 		// Сравниваем только даты (без времени)
 		today := time.Now().Truncate(24 * time.Hour)
 		if parsedDate.Before(today) {
-			return nil, fmt.Errorf("deadline cannot be in the past")
+			return nil, fmt.Errorf("дедлайн не может быть в прошлом")
 		}
 		dlPtr = &deadline
 	}
@@ -266,7 +281,7 @@ func (s *Service) CreateProject(ctx context.Context, title, description string, 
 		Deadline:    dlPtr,
 	})
 	if err != nil {
-		return nil, fmt.Errorf("failed to create project: %w", err)
+		return nil, fmt.Errorf("не удалось создать проект: %w", err)
 	}
 
 	s.cache.Clear()
@@ -280,7 +295,7 @@ func (s *Service) AddParticipant(ctx context.Context, projectID int, studentID i
 		StudentID: studentID,
 	})
 	if err != nil {
-		return fmt.Errorf("failed to add participant: %w", err)
+		return fmt.Errorf("не удалось добавить участника: %w", err)
 	}
 	s.cache.Clear()
 	return nil

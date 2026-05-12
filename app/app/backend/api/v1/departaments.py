@@ -18,7 +18,7 @@ router = APIRouter(
 async def get_departament(id: int, db: Session):
     obj = await crud_departament.get(db, id)
     if not obj:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Departament not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Кафедра не найдена")
     return obj
 
 @router.get('/', response_model=list[DepartamentRead])
@@ -38,7 +38,7 @@ async def create_departament(dept_in: DepartamentCreate, db: Session):
 async def update_departament(id: int, dept_in: DepartamentUpdate, db: Session):
     obj = await crud_departament.get(db, id)
     if not obj:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Departament not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Кафедра не найдена")
     try:
         return await crud_departament.update(db, db_obj=obj, obj_in=dept_in)
     except IntegrityDatabaseError as e:

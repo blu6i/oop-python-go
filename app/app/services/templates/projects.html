@@ -1,16 +1,48 @@
 {{define "content"}}
+<div class="filter-bar">
+    <form action="/projects" method="GET" class="filter-form">
+        <select name="status" onchange="this.form.submit()">
+            <option value="">Все статусы</option>
+            <option value="planning" {{if eq .SelectedStatus "planning" }}selected{{end}}>Planning</option>
+            <option value="in_progress" {{if eq .SelectedStatus "in_progress" }}selected{{end}}>In Progress</option>
+            <option value="completed" {{if eq .SelectedStatus "completed" }}selected{{end}}>Completed</option>
+            <option value="cancelled" {{if eq .SelectedStatus "cancelled" }}selected{{end}}>Cancelled</option>
+        </select>
+        <select name="ownerId" onchange="this.form.submit()">
+            <option value="0">Все руководители</option>
+            {{range .Teachers}}
+            <option value="{{.ID}}" {{if eq $.SelectedOwner .ID}}selected{{end}}>{{.FullName}}</option>
+            {{end}}
+        </select>
+        <input type="text" name="search" placeholder="Поиск по названию..." value="{{.Search}}">
+        <input type="hidden" name="sort" value="{{.SortBy}}">
+        <input type="hidden" name="order" value="{{.SortOrder}}">
+        <button type="submit" class="btn">Найти</button>
+        <button type="button" class="btn btn-secondary" onclick="window.location.href='/projects'">Сбросить</button>
+    </form>
+</div>
 <table id="data-table">
     <thead>
         <tr>
-            <th><a href="/projects?sort=id&order={{.NextOrderId}}">ID {{if eq .SortBy "id"}}{{if eq .SortOrder
-                    "asc"}}↑{{else}}↓{{end}}{{end}}</a></th>
-            <th><a href="/projects?sort=title&order={{.NextOrderTitle}}">Название {{if eq .SortBy "title"}}{{if eq
+            <th><a
+                    href="/projects?sort=id&order={{.NextOrderId}}&status={{.SelectedStatus}}&ownerId={{.SelectedOwner}}&search={{.Search}}">ID
+                    {{if eq .SortBy "id"}}{{if eq
                     .SortOrder "asc"}}↑{{else}}↓{{end}}{{end}}</a></th>
-            <th><a href="/projects?sort=ownerName&order={{.NextOrderOwner}}">Руководитель {{if eq .SortBy
+            <th><a
+                    href="/projects?sort=title&order={{.NextOrderTitle}}&status={{.SelectedStatus}}&ownerId={{.SelectedOwner}}&search={{.Search}}">Название
+                    {{if eq .SortBy "title"}}{{if eq
+                    .SortOrder "asc"}}↑{{else}}↓{{end}}{{end}}</a></th>
+            <th><a
+                    href="/projects?sort=ownerName&order={{.NextOrderOwner}}&status={{.SelectedStatus}}&ownerId={{.SelectedOwner}}&search={{.Search}}">Руководитель
+                    {{if eq .SortBy
                     "ownerName"}}{{if eq .SortOrder "asc"}}↑{{else}}↓{{end}}{{end}}</a></th>
-            <th><a href="/projects?sort=status&order={{.NextOrderStatus}}">Статус {{if eq .SortBy "status"}}{{if eq
+            <th><a
+                    href="/projects?sort=status&order={{.NextOrderStatus}}&status={{.SelectedStatus}}&ownerId={{.SelectedOwner}}&search={{.Search}}">Статус
+                    {{if eq .SortBy "status"}}{{if eq
                     .SortOrder "asc"}}↑{{else}}↓{{end}}{{end}}</a></th>
-            <th><a href="/projects?sort=deadline&order={{.NextOrderDeadline}}">Дедлайн {{if eq .SortBy "deadline"}}{{if
+            <th><a
+                    href="/projects?sort=deadline&order={{.NextOrderDeadline}}&status={{.SelectedStatus}}&ownerId={{.SelectedOwner}}&search={{.Search}}">Дедлайн
+                    {{if eq .SortBy "deadline"}}{{if
                     eq .SortOrder "asc"}}↑{{else}}↓{{end}}{{end}}</a></th>
             <th>Действия</th>
         </tr>

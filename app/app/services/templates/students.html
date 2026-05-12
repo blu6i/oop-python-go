@@ -1,17 +1,48 @@
 {{define "content"}}
+<div class="filter-bar">
+    <form action="/students" method="GET" class="filter-form">
+        <select name="universityId" id="filter-uni" onchange="this.form.submit()">
+            <option value="0">Все университеты</option>
+            {{range .Universities}}
+            <option value="{{.ID}}" {{if eq $.SelectedUni .ID}}selected{{end}}>{{.Name}}</option>
+            {{end}}
+        </select>
+        <select name="groupId" id="filter-group" onchange="this.form.submit()">
+            <option value="0">Все группы</option>
+            {{range .Groups}}
+            <option value="{{.ID}}" {{if eq $.SelectedGroup .ID}}selected{{end}}>{{.Name}}</option>
+            {{end}}
+        </select>
+        <input type="text" name="search" placeholder="Поиск по ФИО..." value="{{.Search}}">
+        <input type="hidden" name="sort" value="{{.SortBy}}">
+        <input type="hidden" name="order" value="{{.SortOrder}}">
+        <button type="submit" class="btn">Найти</button>
+        <button type="button" class="btn btn-secondary" onclick="window.location.href='/students'">Сбросить</button>
+    </form>
+</div>
 <table id="data-table">
     <thead>
         <tr>
-            <th><a href="/students?sort=id&order={{.NextOrderId}}">ID {{if eq .SortBy "id"}}{{if eq .SortOrder
-                    "asc"}}↑{{else}}↓{{end}}{{end}}</a></th>
-            <th><a href="/students?sort=fullName&order={{.NextOrderFullName}}">ФИО {{if eq .SortBy "fullName"}}{{if eq
+            <th><a
+                    href="/students?sort=id&order={{.NextOrderId}}&universityId={{.SelectedUni}}&groupId={{.SelectedGroup}}&search={{.Search}}">ID
+                    {{if eq .SortBy "id"}}{{if eq
                     .SortOrder "asc"}}↑{{else}}↓{{end}}{{end}}</a></th>
-            <th><a href="/students?sort=universityName&order={{.NextOrderUniversity}}">Университет {{if eq .SortBy
-                    "universityName"}}{{if eq .SortOrder "asc"}}↑{{else}}↓{{end}}{{end}}</a></th>
-            <th><a href="/students?sort=groupName&order={{.NextOrderGroup}}">Группа {{if eq .SortBy "groupName"}}{{if eq
+            <th><a
+                    href="/students?sort=fullName&order={{.NextOrderFullName}}&universityId={{.SelectedUni}}&groupId={{.SelectedGroup}}&search={{.Search}}">ФИО
+                    {{if eq .SortBy "fullName"}}{{if eq
                     .SortOrder "asc"}}↑{{else}}↓{{end}}{{end}}</a></th>
-            <th><a href="/students?sort=addedAt&order={{.NextOrderAddedAt}}">Дата добавления {{if eq .SortBy
-                    "addedAt"}}{{if eq .SortOrder "asc"}}↑{{else}}↓{{end}}{{end}}</a></th>
+            <th><a
+                    href="/students?sort=universityName&order={{.NextOrderUniversity}}&universityId={{.SelectedUni}}&groupId={{.SelectedGroup}}&search={{.Search}}">Университет
+                    {{if eq
+                    .SortBy "universityName"}}{{if eq .SortOrder "asc"}}↑{{else}}↓{{end}}{{end}}</a></th>
+            <th><a
+                    href="/students?sort=groupName&order={{.NextOrderGroup}}&universityId={{.SelectedUni}}&groupId={{.SelectedGroup}}&search={{.Search}}">Группа
+                    {{if eq .SortBy "groupName"}}{{if eq
+                    .SortOrder "asc"}}↑{{else}}↓{{end}}{{end}}</a></th>
+            <th><a
+                    href="/students?sort=addedAt&order={{.NextOrderAddedAt}}&universityId={{.SelectedUni}}&groupId={{.SelectedGroup}}&search={{.Search}}">Дата
+                    {{if eq .SortBy "addedAt"}}{{if eq
+                    .SortOrder "asc"}}↑{{else}}↓{{end}}{{end}}</a></th>
             <th>Действия</th>
         </tr>
     </thead>

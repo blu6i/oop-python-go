@@ -6,13 +6,16 @@ import (
 	"strconv"
 )
 
-// SubjectsPage рендерит HTML-страницу со списком предметов
+// SubjectsPage рендерит HTML-страницу со списком учебных предметов
 func (h *Handler) SubjectsPage(w http.ResponseWriter, r *http.Request) {
 	sort, order := h.getSortParams(r)
-	subjects, _ := h.Service.GetSubjectsList(r.Context(), sort, order)
+	search := r.URL.Query().Get("search")
+
+	subjects, _ := h.Service.GetSubjectsList(r.Context(), sort, order, search)
 	h.renderTemplate(w, "subjects.html", map[string]any{
 		"Entity":        "subjects",
 		"Data":          subjects,
+		"Search":        search,
 		"SortBy":        sort,
 		"SortOrder":     order,
 		"NextOrderId":   getNextOrder(sort, order, "id"),
@@ -38,12 +41,14 @@ func (h *Handler) CreateSubject(w http.ResponseWriter, r *http.Request) {
 	respondJSON(w, http.StatusCreated, resp)
 }
 
-// GetSubjects возвращает список всех предметов в формате JSON
+// GetSubjects возвращает список всех учебных предметов в формате JSON
 func (h *Handler) GetSubjects(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	sort := r.URL.Query().Get("sort")
 	order := r.URL.Query().Get("order")
-	resp, err := h.Service.GetSubjectsList(ctx, sort, order)
+	search := r.URL.Query().Get("search")
+
+	resp, err := h.Service.GetSubjectsList(ctx, sort, order, search)
 	if err != nil {
 		respondError(w, http.StatusInternalServerError, err.Error())
 		return

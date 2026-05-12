@@ -3,14 +3,15 @@ package service
 import (
 	"context"
 	"fmt"
+	"strings"
 	"time"
 
 	"app.services/internal/models"
 )
 
-// GetGroupsList возвращает список всех учебных групп с названиями университетов и возможностью сортировки
-func (s *Service) GetGroupsList(ctx context.Context, sortBy, order string) ([]models.GroupResponse, error) {
-	cacheKey := fmt.Sprintf("group_list_%s_%s", sortBy, order)
+// GetGroupsList возвращает список всех учебных групп с названиями университетов и возможностью сортировки, фильтрации и поиска
+func (s *Service) GetGroupsList(ctx context.Context, sortBy, order string, universityID int, search string) ([]models.GroupResponse, error) {
+	cacheKey := fmt.Sprintf("group_list_%s_%s_%d_%s", sortBy, order, universityID, search)
 	if cached, ok := s.cache.Get(cacheKey); ok {
 		return cached.([]models.GroupResponse), nil
 	}
@@ -35,6 +36,18 @@ func (s *Service) GetGroupsList(ctx context.Context, sortBy, order string) ([]mo
 		if name, ok := uniMap[g.UniversityID]; ok {
 			uniName = name
 		}
+
+		// Фильтрация
+		if universityID > 0 && g.UniversityID != universityID {
+			continue
+		}
+		if search != "" {
+			search = strings.ToLower(search)
+			if !strings.Contains(strings.ToLower(g.Name), search) {
+				continue
+			}
+		}
+
 		result = append(result, models.GroupResponse{
 			ID:             g.ID,
 			Name:           g.Name,

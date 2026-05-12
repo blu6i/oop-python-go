@@ -3,15 +3,16 @@ package service
 import (
 	"context"
 	"fmt"
+	"strings"
 
 	"app.services/internal/models"
 )
 
-// GetTeachersList возвращает отсортированный список всех преподавателей
-func (s *Service) GetTeachersList(ctx context.Context, sortBy, order string) ([]models.TeacherResponse, error) {
+// GetTeachersList возвращает отсортированный список всех преподавателей с поддержкой фильтрации и поиска
+func (s *Service) GetTeachersList(ctx context.Context, sortBy, order string, universityID, departmentID int, search string) ([]models.TeacherResponse, error) {
 	teachers, err := s.client.GetTeachers(ctx)
 	if err != nil {
-		return nil, fmt.Errorf("fetch teachers: %w", err)
+		return nil, fmt.Errorf("не удалось получить список преподавателей: %w", err)
 	}
 
 	depts, _ := s.client.GetDepartaments(ctx)
@@ -50,6 +51,20 @@ func (s *Service) GetTeachersList(ctx context.Context, sortBy, order string) ([]
 			mid = *t.MiddleName
 		}
 
+		// Фильтрация
+		if universityID > 0 && t.UniversityID != universityID {
+			continue
+		}
+		if departmentID > 0 && t.DepartamentID != departmentID {
+			continue
+		}
+		if search != "" {
+			search = strings.ToLower(search)
+			if !strings.Contains(strings.ToLower(fullname), search) {
+				continue
+			}
+		}
+
 		result = append(result, models.TeacherResponse{
 			ID:              t.ID,
 			FirstName:       t.FirstName,
@@ -83,7 +98,7 @@ func (s *Service) GetTeachersList(ctx context.Context, sortBy, order string) ([]
 func (s *Service) GetTeacherDetails(ctx context.Context, personID int) (*models.TeacherResponse, error) {
 	teachers, err := s.client.GetTeachers(ctx)
 	if err != nil {
-		return nil, fmt.Errorf("fetch teachers: %w", err)
+		return nil, fmt.Errorf("не удалось получить список преподавателей: %w", err)
 	}
 
 	var teacher *models.PythonTeacher
@@ -187,7 +202,7 @@ func (s *Service) CreateTeacher(ctx context.Context, lastName, firstName, middle
 		}
 	}
 	if uniID == 0 {
-		return nil, fmt.Errorf("university is required")
+		return nil, fmt.Errorf("университет обязателен для заполнения")
 	}
 
 	// 2. Валидация Department
@@ -212,7 +227,7 @@ func (s *Service) CreateTeacher(ctx context.Context, lastName, firstName, middle
 		}
 	}
 	if deptID == 0 {
-		return nil, fmt.Errorf("department is required")
+		return nil, fmt.Errorf("кафедра обязательна для заполнения")
 	}
 
 	// 3. Create Teacher directly (includes Person in Python backend)
@@ -224,7 +239,7 @@ func (s *Service) CreateTeacher(ctx context.Context, lastName, firstName, middle
 		DepartamentID: deptID,
 	})
 	if err != nil {
-		return nil, fmt.Errorf("teacher creation failed: %w", err)
+		return nil, fmt.Errorf("не удалось создать преподавателя: %w", err)
 	}
 
 	s.cache.Clear()

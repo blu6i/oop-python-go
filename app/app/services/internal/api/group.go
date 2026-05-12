@@ -9,11 +9,19 @@ import (
 // GroupsPage рендерит HTML-страницу со списком учебных групп
 func (h *Handler) GroupsPage(w http.ResponseWriter, r *http.Request) {
 	sort, order := h.getSortParams(r)
-	groups, _ := h.Service.GetGroupsList(r.Context(), sort, order)
+	uID, _ := strconv.Atoi(r.URL.Query().Get("universityId"))
+	search := r.URL.Query().Get("search")
+
+	groups, _ := h.Service.GetGroupsList(r.Context(), sort, order, uID, search)
+	unis, _ := h.Service.GetUniversitiesList(r.Context(), "name", "asc", "")
+
 	h.renderTemplate(w, "groups.html", map[string]any{
-		"Entity":              "groups",
-		"Data":                groups,
-		"SortBy":              sort,
+		"Entity":       "groups",
+		"Data":         groups,
+		"Universities": unis,
+		"SelectedUni":  uID,
+		"Search":       search,
+		"SortBy":       sort,
 		"SortOrder":           order,
 		"NextOrderId":         getNextOrder(sort, order, "id"),
 		"NextOrderName":       getNextOrder(sort, order, "name"),
@@ -46,7 +54,10 @@ func (h *Handler) GetGroups(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	sort := r.URL.Query().Get("sort")
 	order := r.URL.Query().Get("order")
-	resp, err := h.Service.GetGroupsList(ctx, sort, order)
+	uID, _ := strconv.Atoi(r.URL.Query().Get("universityId"))
+	search := r.URL.Query().Get("search")
+
+	resp, err := h.Service.GetGroupsList(ctx, sort, order, uID, search)
 	if err != nil {
 		respondError(w, http.StatusInternalServerError, err.Error())
 		return

@@ -18,7 +18,7 @@ router = APIRouter(
 async def get_university(id: int, db: Session):
     obj = await crud_university.get(db, id)
     if not obj:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="University not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Университет не найден")
     return obj
 
 @router.get('/', response_model=list[UniversityRead])
@@ -38,7 +38,7 @@ async def create_university(university_in: UniversityCreate, db: Session):
 async def update_university(id: int, university_in: UniversityUpdate, db: Session):
     obj = await crud_university.get(db, id)
     if not obj:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="University not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Университет не найден")
     try:
         return await crud_university.update(db, db_obj=obj, obj_in=university_in)
     except IntegrityDatabaseError as e:

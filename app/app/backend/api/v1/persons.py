@@ -18,7 +18,7 @@ router = APIRouter(
 async def get_person(id: int, db: Session):
     obj = await crud_person.get(db, id)
     if not obj:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Person not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Запись не найдена")
     return obj
 
 @router.get('/', response_model=list[PersonRead])
@@ -38,7 +38,7 @@ async def create_person(person_in: PersonCreate, db: Session):
 async def update_person(id: int, person_in: PersonUpdate, db: Session):
     obj = await crud_person.get(db, id)
     if not obj:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Person not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Запись не найдена")
     try:
         return await crud_person.update(db, db_obj=obj, obj_in=person_in)
     except IntegrityDatabaseError as e:

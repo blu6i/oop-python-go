@@ -98,6 +98,40 @@ body {
     font-size: 24px;
 }
 
+/* Filter Bar */
+.filter-bar {
+    margin-bottom: 20px;
+    background: var(--bg-white);
+    padding: 15px;
+    border-radius: 4px;
+    border: 1px solid var(--border-color);
+}
+
+.filter-form,
+.search-form {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.filter-form select,
+.filter-form input,
+.search-form input {
+    padding: 8px 12px;
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    outline: none;
+    min-width: 150px;
+    font-family: inherit;
+}
+
+.filter-form select:focus,
+.filter-form input:focus,
+.search-form input:focus {
+    border-color: var(--primary);
+}
+
 /* Table */
 .table-container {
     background-color: var(--bg-white);

@@ -1,10 +1,19 @@
 {{define "content"}}
+<div class="filter-bar">
+    <form action="/subjects" method="GET" class="search-form">
+        <input type="text" name="search" placeholder="Поиск по названию..." value="{{.Search}}">
+        <input type="hidden" name="sort" value="{{.SortBy}}">
+        <input type="hidden" name="order" value="{{.SortOrder}}">
+        <button type="submit" class="btn">Поиск</button>
+        {{if .Search}}<button type="button" class="btn btn-secondary" onclick="window.location.href='/subjects'">Сбросить</button>{{end}}
+    </form>
+</div>
 <table id="data-table">
     <thead>
         <tr>
-            <th><a href="/subjects?sort=id&order={{.NextOrderId}}">ID {{if eq .SortBy "id"}}{{if eq .SortOrder
+            <th><a href="/subjects?sort=id&order={{.NextOrderId}}&search={{.Search}}">ID {{if eq .SortBy "id"}}{{if eq .SortOrder
                     "asc"}}↑{{else}}↓{{end}}{{end}}</a></th>
-            <th><a href="/subjects?sort=name&order={{.NextOrderName}}">Название {{if eq .SortBy "name"}}{{if eq
+            <th><a href="/subjects?sort=name&order={{.NextOrderName}}&search={{.Search}}">Название {{if eq .SortBy "name"}}{{if eq
                     .SortOrder "asc"}}↑{{else}}↓{{end}}{{end}}</a></th>
             <th>Действия</th>
         </tr>

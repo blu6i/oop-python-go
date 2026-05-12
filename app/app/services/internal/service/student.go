@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"strconv"
+	"strings"
 
 	"app.services/internal/models"
 )
@@ -14,7 +15,7 @@ func (s *Service) GetStudentDetails(ctx context.Context, personID int) (*models.
 	// 1. Получаем список студентов (вместе с данными о человеке)
 	students, err := s.client.GetStudents(ctx)
 	if err != nil {
-		return nil, fmt.Errorf("fetch students: %w", err)
+		return nil, fmt.Errorf("не удалось получить список студентов: %w", err)
 	}
 
 	var student *models.PythonStudent
@@ -86,13 +87,13 @@ func (s *Service) GetStudentGPA(ctx context.Context, personID int) (*models.Stud
 	// 1. Получаем данные студента (имя)
 	st, err := s.GetStudentDetails(ctx, personID)
 	if err != nil || st == nil {
-		return nil, fmt.Errorf("student not found")
+		return nil, fmt.Errorf("студент не найден")
 	}
 
 	// 2. Получаем все связи студент-проект
 	allPS, err := s.client.GetProjectStudents(ctx)
 	if err != nil {
-		return nil, fmt.Errorf("fetch grades: %w", err)
+		return nil, fmt.Errorf("не удалось получить оценки: %w", err)
 	}
 
 	var sum float64
@@ -117,10 +118,11 @@ func (s *Service) GetStudentGPA(ctx context.Context, personID int) (*models.Stud
 		GPA:       gpa,
 	}, nil
 }
-func (s *Service) GetStudentsList(ctx context.Context, sortBy, order string) ([]models.StudentResponse, error) {
+// GetStudentsList возвращает отсортированный список всех студентов с поддержкой фильтрации и поиска
+func (s *Service) GetStudentsList(ctx context.Context, sortBy, order string, universityID, groupID int, search string) ([]models.StudentResponse, error) {
 	students, err := s.client.GetStudents(ctx)
 	if err != nil {
-		return nil, fmt.Errorf("fetch students: %w", err)
+		return nil, fmt.Errorf("не удалось получить список студентов: %w", err)
 	}
 
 	groups, _ := s.client.GetGroups(ctx)
@@ -165,6 +167,21 @@ func (s *Service) GetStudentsList(ctx context.Context, sortBy, order string) ([]
 		mid := ""
 		if st.MiddleName != nil {
 			mid = *st.MiddleName
+		}
+
+		// Фильтрация
+		if universityID > 0 && st.UniversityID != universityID {
+			continue
+		}
+		if groupID > 0 && st.GroupID != groupID {
+			continue
+		}
+		if search != "" {
+			search = strings.ToLower(search)
+			fullNameLower := strings.ToLower(fullname)
+			if !strings.Contains(fullNameLower, search) {
+				continue
+			}
 		}
 
 		result = append(result, models.StudentResponse{
@@ -233,7 +250,7 @@ func (s *Service) CreateStudent(ctx context.Context, lastName, firstName, middle
 	}
 
 	if uniID == 0 {
-		return nil, fmt.Errorf("university ID or Name is required and must be valid")
+		return nil, fmt.Errorf("ID или название университета обязательно и должно быть корректным")
 	}
 
 	// 2. Валидация/Поиск Group ID
@@ -259,7 +276,7 @@ func (s *Service) CreateStudent(ctx context.Context, lastName, firstName, middle
 	}
 
 	if groupID == 0 {
-		return nil, fmt.Errorf("group ID or Name is required and must be valid")
+		return nil, fmt.Errorf("ID или название группы обязательно и должно быть корректным")
 	}
 
 	// 3. Создаем Student напрямую (включает в себя Person в схеме Python бэкенда)
@@ -271,7 +288,7 @@ func (s *Service) CreateStudent(ctx context.Context, lastName, firstName, middle
 		GroupID:      groupID,
 	})
 	if err != nil {
-		return nil, fmt.Errorf("student creation failed: %w", err)
+		return nil, fmt.Errorf("не удалось создать студента: %w", err)
 	}
 
 	s.cache.Clear()

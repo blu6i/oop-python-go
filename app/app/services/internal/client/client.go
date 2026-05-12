@@ -39,22 +39,22 @@ func FetchAll[T any](c *PythonClient, ctx context.Context, endpoint string) ([]T
 
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, url, nil)
 	if err != nil {
-		return nil, fmt.Errorf("create list request: %w", err)
+		return nil, fmt.Errorf("ошибка создания запроса списка: %w", err)
 	}
 
 	resp, err := c.HTTPClient.Do(req)
 	if err != nil {
-		return nil, fmt.Errorf("do list request: %w", err)
+		return nil, fmt.Errorf("ошибка выполнения запроса списка: %w", err)
 	}
 	defer resp.Body.Close()
 
 	if resp.StatusCode != http.StatusOK {
-		return nil, fmt.Errorf("unexpected status fetching list %s: %d", endpoint, resp.StatusCode)
+		return nil, fmt.Errorf("неожиданный статус при получении списка %s: %d", endpoint, resp.StatusCode)
 	}
 
 	var result []T
 	if err := json.NewDecoder(resp.Body).Decode(&result); err != nil {
-		return nil, fmt.Errorf("decode list response: %w", err)
+		return nil, fmt.Errorf("ошибка декодирования ответа списка: %w", err)
 	}
 
 	return result, nil
@@ -66,12 +66,12 @@ func FetchOne[T any](c *PythonClient, ctx context.Context, endpoint string) (*T,
 
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, url, nil)
 	if err != nil {
-		return nil, fmt.Errorf("create single request: %w", err)
+		return nil, fmt.Errorf("ошибка создания запроса объекта: %w", err)
 	}
 
 	resp, err := c.HTTPClient.Do(req)
 	if err != nil {
-		return nil, fmt.Errorf("do single request: %w", err)
+		return nil, fmt.Errorf("ошибка выполнения запроса объекта: %w", err)
 	}
 	defer resp.Body.Close()
 
@@ -79,12 +79,12 @@ func FetchOne[T any](c *PythonClient, ctx context.Context, endpoint string) (*T,
 		return nil, nil // Not found - возвращаем nil (без ошибки)
 	}
 	if resp.StatusCode != http.StatusOK {
-		return nil, fmt.Errorf("unexpected status fetching %s: %d", endpoint, resp.StatusCode)
+		return nil, fmt.Errorf("неожиданный статус при получении %s: %d", endpoint, resp.StatusCode)
 	}
 
 	var result T
 	if err := json.NewDecoder(resp.Body).Decode(&result); err != nil {
-		return nil, fmt.Errorf("decode single response: %w", err)
+		return nil, fmt.Errorf("ошибка декодирования ответа объекта: %w", err)
 	}
 
 	return &result, nil
@@ -96,18 +96,18 @@ func Create[T any](c *PythonClient, ctx context.Context, endpoint string, in any
 
 	bodyData, err := json.Marshal(in)
 	if err != nil {
-		return nil, fmt.Errorf("marshal create input: %w", err)
+		return nil, fmt.Errorf("ошибка маршалинга данных для создания: %w", err)
 	}
 
 	req, err := http.NewRequestWithContext(ctx, http.MethodPost, url, bytes.NewBuffer(bodyData))
 	if err != nil {
-		return nil, fmt.Errorf("create POST request: %w", err)
+		return nil, fmt.Errorf("ошибка создания POST-запроса: %w", err)
 	}
 	req.Header.Set("Content-Type", "application/json")
 
 	resp, err := c.HTTPClient.Do(req)
 	if err != nil {
-		return nil, fmt.Errorf("do POST request: %w", err)
+		return nil, fmt.Errorf("ошибка выполнения POST-запроса: %w", err)
 	}
 	defer resp.Body.Close()
 
@@ -118,7 +118,7 @@ func Create[T any](c *PythonClient, ctx context.Context, endpoint string, in any
 
 	var result T
 	if err := json.NewDecoder(resp.Body).Decode(&result); err != nil {
-		return nil, fmt.Errorf("decode POST response: %w", err)
+		return nil, fmt.Errorf("ошибка декодирования ответа POST: %w", err)
 	}
 
 	return &result, nil
@@ -130,18 +130,18 @@ func Update[T any](c *PythonClient, ctx context.Context, endpoint string, in any
 
 	bodyData, err := json.Marshal(in)
 	if err != nil {
-		return nil, fmt.Errorf("marshal update input: %w", err)
+		return nil, fmt.Errorf("ошибка маршалинга данных для обновления: %w", err)
 	}
 
 	req, err := http.NewRequestWithContext(ctx, http.MethodPatch, url, bytes.NewBuffer(bodyData))
 	if err != nil {
-		return nil, fmt.Errorf("create PATCH request: %w", err)
+		return nil, fmt.Errorf("ошибка создания PATCH-запроса: %w", err)
 	}
 	req.Header.Set("Content-Type", "application/json")
 
 	resp, err := c.HTTPClient.Do(req)
 	if err != nil {
-		return nil, fmt.Errorf("do PATCH request: %w", err)
+		return nil, fmt.Errorf("ошибка выполнения PATCH-запроса: %w", err)
 	}
 	defer resp.Body.Close()
 
@@ -152,7 +152,7 @@ func Update[T any](c *PythonClient, ctx context.Context, endpoint string, in any
 
 	var result T
 	if err := json.NewDecoder(resp.Body).Decode(&result); err != nil {
-		return nil, fmt.Errorf("decode PATCH response: %w", err)
+		return nil, fmt.Errorf("ошибка декодирования ответа PATCH: %w", err)
 	}
 
 	return &result, nil
@@ -164,12 +164,12 @@ func Delete(c *PythonClient, ctx context.Context, endpoint string) error {
 
 	req, err := http.NewRequestWithContext(ctx, http.MethodDelete, url, nil)
 	if err != nil {
-		return fmt.Errorf("create DELETE request: %w", err)
+		return fmt.Errorf("ошибка создания DELETE-запроса: %w", err)
 	}
 
 	resp, err := c.HTTPClient.Do(req)
 	if err != nil {
-		return fmt.Errorf("do DELETE request: %w", err)
+		return fmt.Errorf("ошибка выполнения DELETE-запроса: %w", err)
 	}
 	defer resp.Body.Close()
 

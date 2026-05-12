@@ -9,11 +9,21 @@ import (
 // ProjectsPage рендерит HTML-страницу со списком проектов
 func (h *Handler) ProjectsPage(w http.ResponseWriter, r *http.Request) {
 	sort, order := h.getSortParams(r)
-	projs, _ := h.Service.GetProjectsList(r.Context(), sort, order)
+	status := r.URL.Query().Get("status")
+	oID, _ := strconv.Atoi(r.URL.Query().Get("ownerId"))
+	search := r.URL.Query().Get("search")
+
+	projects, _ := h.Service.GetProjectsList(r.Context(), sort, order, status, oID, search)
+	teachers, _ := h.Service.GetTeachersList(r.Context(), "lastName", "asc", 0, 0, "")
+
 	h.renderTemplate(w, "projects.html", map[string]any{
-		"Entity":            "projects",
-		"Data":              projs,
-		"SortBy":            sort,
+		"Entity":         "projects",
+		"Data":           projects,
+		"Teachers":       teachers,
+		"SelectedStatus": status,
+		"SelectedOwner":  oID,
+		"Search":         search,
+		"SortBy":         sort,
 		"SortOrder":         order,
 		"NextOrderId":       getNextOrder(sort, order, "id"),
 		"NextOrderTitle":    getNextOrder(sort, order, "title"),
@@ -76,7 +86,11 @@ func (h *Handler) GetProjects(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	sort := r.URL.Query().Get("sort")
 	order := r.URL.Query().Get("order")
-	resp, err := h.Service.GetProjectsList(ctx, sort, order)
+	status := r.URL.Query().Get("status")
+	oID, _ := strconv.Atoi(r.URL.Query().Get("ownerId"))
+	search := r.URL.Query().Get("search")
+
+	resp, err := h.Service.GetProjectsList(ctx, sort, order, status, oID, search)
 	if err != nil {
 		respondError(w, http.StatusInternalServerError, err.Error())
 		return

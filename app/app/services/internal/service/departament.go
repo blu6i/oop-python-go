@@ -3,15 +3,16 @@ package service
 import (
 	"context"
 	"fmt"
+	"strings"
 	"time"
 
 	"app.services/internal/models"
 )
 
 // GetDepartamentsList возвращает все кафедры с маппингом названия университета
-// GetDepartamentsList возвращает список всех кафедр с названиями университетов и возможностью сортировки
-func (s *Service) GetDepartamentsList(ctx context.Context, sortBy, order string) ([]models.DepartamentResponse, error) {
-	cacheKey := fmt.Sprintf("dept_list_%s_%s", sortBy, order)
+// GetDepartamentsList возвращает список всех кафедр с названиями университетов и возможностью сортировки, фильтрации и поиска
+func (s *Service) GetDepartamentsList(ctx context.Context, sortBy, order string, universityID int, search string) ([]models.DepartamentResponse, error) {
+	cacheKey := fmt.Sprintf("dept_list_%s_%s_%d_%s", sortBy, order, universityID, search)
 	if cached, ok := s.cache.Get(cacheKey); ok {
 		return cached.([]models.DepartamentResponse), nil
 	}
@@ -38,6 +39,18 @@ func (s *Service) GetDepartamentsList(ctx context.Context, sortBy, order string)
 		if name, ok := uniMap[d.UniversityID]; ok {
 			uniName = name
 		}
+
+		// Фильтрация
+		if universityID > 0 && d.UniversityID != universityID {
+			continue
+		}
+		if search != "" {
+			search = strings.ToLower(search)
+			if !strings.Contains(strings.ToLower(d.Name), search) {
+				continue
+			}
+		}
+
 		result = append(result, models.DepartamentResponse{
 			ID:             d.ID,
 			Name:           d.Name,

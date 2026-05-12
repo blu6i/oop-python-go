@@ -9,11 +9,19 @@ import (
 // DepartmentsPage рендерит HTML-страницу со списком кафедр
 func (h *Handler) DepartmentsPage(w http.ResponseWriter, r *http.Request) {
 	sort, order := h.getSortParams(r)
-	depts, _ := h.Service.GetDepartamentsList(r.Context(), sort, order)
+	uID, _ := strconv.Atoi(r.URL.Query().Get("universityId"))
+	search := r.URL.Query().Get("search")
+
+	depts, _ := h.Service.GetDepartamentsList(r.Context(), sort, order, uID, search)
+	unis, _ := h.Service.GetUniversitiesList(r.Context(), "name", "asc", "")
+
 	h.renderTemplate(w, "departments.html", map[string]any{
-		"Entity":              "departments",
-		"Data":                depts,
-		"SortBy":              sort,
+		"Entity":       "departments",
+		"Data":         depts,
+		"Universities": unis,
+		"SelectedUni":  uID,
+		"Search":       search,
+		"SortBy":       sort,
 		"SortOrder":           order,
 		"NextOrderId":         getNextOrder(sort, order, "id"),
 		"NextOrderName":       getNextOrder(sort, order, "name"),
@@ -44,15 +52,16 @@ func (h *Handler) CreateDepartament(w http.ResponseWriter, r *http.Request) {
 // GetDepartments возвращает список всех кафедр в формате JSON
 func (h *Handler) GetDepartments(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
-
 	sort := r.URL.Query().Get("sort")
 	order := r.URL.Query().Get("order")
-	resp, err := h.Service.GetDepartamentsList(ctx, sort, order)
+	uID, _ := strconv.Atoi(r.URL.Query().Get("universityId"))
+	search := r.URL.Query().Get("search")
+
+	resp, err := h.Service.GetDepartamentsList(ctx, sort, order, uID, search)
 	if err != nil {
 		respondError(w, http.StatusInternalServerError, err.Error())
 		return
 	}
-
 	respondJSON(w, http.StatusOK, resp)
 }
 

@@ -18,7 +18,7 @@ router = APIRouter(
 async def get_project(id: int, db: Session):
     obj = await crud_project.get(db, id)
     if not obj:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Project not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Проект не найден")
     return obj
 
 @router.get('/', response_model=list[ProjectRead])
@@ -39,7 +39,7 @@ async def create_project(project_in: ProjectCreate, db: Session):
 async def update_project(id: int, project_in: ProjectUpdate, db: Session):
     obj = await crud_project.get(db, id)
     if not obj:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Project not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Проект не найден")
     try:
         return await crud_project.update(db, db_obj=obj, obj_in=project_in)
     except IntegrityDatabaseError as e:

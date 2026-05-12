@@ -4,13 +4,14 @@ import (
 	"context"
 
 	"fmt"
+	"strings"
 	"time"
 
 	"app.services/internal/models"
 )
 
-// GetSubjectsList возвращает отсортированный список всех учебных предметов
-func (s *Service) GetSubjectsList(ctx context.Context, sortBy, order string) ([]models.PythonSubject, error) {
+// GetSubjectsList возвращает отсортированный список всех учебных предметов с поддержкой поиска
+func (s *Service) GetSubjectsList(ctx context.Context, sortBy, order string, search string) ([]models.PythonSubject, error) {
 	cacheKey := fmt.Sprintf("subject_list_%s_%s", sortBy, order)
 	if cached, ok := s.cache.Get(cacheKey); ok {
 		return cached.([]models.PythonSubject), nil
@@ -21,16 +22,27 @@ func (s *Service) GetSubjectsList(ctx context.Context, sortBy, order string) ([]
 		return nil, err
 	}
 
+	var result []models.PythonSubject
+	for _, sub := range subjects {
+		if search != "" {
+			search = strings.ToLower(search)
+			if !strings.Contains(strings.ToLower(sub.Name), search) {
+				continue
+			}
+		}
+		result = append(result, sub)
+	}
+
 	// Сортировка
 	switch sortBy {
 	case "id":
-		SortSlices(subjects, func(s models.PythonSubject) int { return s.ID }, order)
+		SortSlices(result, func(s models.PythonSubject) int { return s.ID }, order)
 	case "name":
-		SortSlices(subjects, func(s models.PythonSubject) string { return s.Name }, order)
+		SortSlices(result, func(s models.PythonSubject) string { return s.Name }, order)
 	}
 
-	s.cache.Set(cacheKey, subjects, 1*time.Minute)
-	return subjects, nil
+	s.cache.Set(cacheKey, result, 1*time.Minute)
+	return result, nil
 }
 
 // GetSubjectByID возвращает детальную информацию о предмете по ID

@@ -1,13 +1,33 @@
 {{define "content"}}
+<div class="filter-bar">
+    <form action="/departments" method="GET" class="filter-form">
+        <select name="universityId" onchange="this.form.submit()">
+            <option value="0">Все университеты</option>
+            {{range .Universities}}
+            <option value="{{.ID}}" {{if eq $.SelectedUni .ID}}selected{{end}}>{{.Name}}</option>
+            {{end}}
+        </select>
+        <input type="text" name="search" placeholder="Поиск по названию..." value="{{.Search}}">
+        <input type="hidden" name="sort" value="{{.SortBy}}">
+        <input type="hidden" name="order" value="{{.SortOrder}}">
+        <button type="submit" class="btn">Найти</button>
+        <button type="button" class="btn btn-secondary" onclick="window.location.href='/departments'">Сбросить</button>
+    </form>
+</div>
 <table id="data-table">
     <thead>
         <tr>
-            <th><a href="/departments?sort=id&order={{.NextOrderId}}">ID {{if eq .SortBy "id"}}{{if eq .SortOrder
-                    "asc"}}↑{{else}}↓{{end}}{{end}}</a></th>
-            <th><a href="/departments?sort=name&order={{.NextOrderName}}">Название {{if eq .SortBy "name"}}{{if eq
+            <th><a href="/departments?sort=id&order={{.NextOrderId}}&universityId={{.SelectedUni}}&search={{.Search}}">ID
+                    {{if eq .SortBy "id"}}{{if eq
                     .SortOrder "asc"}}↑{{else}}↓{{end}}{{end}}</a></th>
-            <th><a href="/departments?sort=universityName&order={{.NextOrderUniversity}}">Университет {{if eq .SortBy
-                    "universityName"}}{{if eq .SortOrder "asc"}}↑{{else}}↓{{end}}{{end}}</a></th>
+            <th><a
+                    href="/departments?sort=name&order={{.NextOrderName}}&universityId={{.SelectedUni}}&search={{.Search}}">Название
+                    {{if eq .SortBy "name"}}{{if eq
+                    .SortOrder "asc"}}↑{{else}}↓{{end}}{{end}}</a></th>
+            <th><a
+                    href="/departments?sort=universityName&order={{.NextOrderUniversity}}&universityId={{.SelectedUni}}&search={{.Search}}">Университет
+                    {{if eq
+                    .SortBy "universityName"}}{{if eq .SortOrder "asc"}}↑{{else}}↓{{end}}{{end}}</a></th>
             <th>Действия</th>
         </tr>
     </thead>
